@@ -345,6 +345,10 @@ export default function App() {
                   </h3>
                 </div>
                 <div className="about-copy">
+                  <p>
+                    MHDL은 제 개발 성장 기록 아카이브입니다. 프로젝트를 만들며
+                    마주한 문제와 기술적 선택, 그 과정에서 배운 점을 기록합니다.
+                  </p>
                   <p>{data.profile.description}</p>
                   <AboutStory />
                   <div className="about-links">
