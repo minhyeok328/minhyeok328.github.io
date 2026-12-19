@@ -49,7 +49,7 @@ function AboutStory() {
             {principle.description.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
-            {principle.quote && <p><em>{principle.quote}</em></p>}
+            {principle.quote && <p><strong>{principle.quote}</strong></p>}
             {principle.conclusion && <p><strong>{principle.conclusion}</strong></p>}
           </Fragment>
         ))}
