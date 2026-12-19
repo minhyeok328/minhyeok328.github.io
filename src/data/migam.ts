@@ -1,4 +1,4 @@
-import type { Project } from "../types/portfolio";
+import type { Project } from "../types/portfolio.ts";
 
 export const migamProject: Project = {
   id: "migam",

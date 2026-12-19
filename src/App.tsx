@@ -6,6 +6,7 @@ import {
   type CSSProperties,
 } from "react";
 import { portfolioData as data } from "./data/portfolio";
+import { projects, projectAtPath, projectPath } from "./data/projects";
 import type { Project } from "./types/portfolio";
 import { Header } from "./components/Header";
 import { ProjectDialog } from "./components/ProjectDialog";
@@ -17,11 +18,6 @@ import { useMotion } from "./useMotion";
 import { useProjectSlider } from "./useProjectSlider";
 
 const sectionIds = ["home", "about", "skills", "projects", "contact"];
-const projects = [
-  ...data.personalProjects,
-  data.flagshipProject,
-  ...[...data.journeyProjects].reverse(),
-].map((project, index) => ({ ...project, order: index + 1 }));
 const usage = [
   [
     "화면부터 API까지 구현합니다.",
@@ -85,7 +81,7 @@ function AboutStory() {
 
 export default function App() {
   const root = useRef<HTMLDivElement>(null);
-  const pageUrl = `${window.location.pathname}${window.location.search}`;
+  const pageUrl = `/${window.location.search}`;
   const [reduced, setReduced] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
@@ -93,23 +89,85 @@ export default function App() {
   const motion = !reduced && !motionDisabled;
   const [opening, setOpening] = useState(
     () =>
+      !projectAtPath(window.location.pathname) &&
       !window.location.hash &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [menuOpen, setMenuOpen] = useState(false);
-  const [selected, setSelected] = useState<Project | null>(null);
+  const [selected, setSelected] = useState<Project | null>(
+    () => projectAtPath(window.location.pathname),
+  );
+  const directProject = useRef(projectAtPath(window.location.pathname));
+  const closingProject = useRef(false);
   const [scroll, setScroll] = useState({
     active: "home",
     progress: 0,
     scrolled: false,
   });
   const slider = useProjectSlider(projects.length, motion);
+  const goToProject = slider.goTo;
   const { lenis, refresh } = useMotion(
     root,
     !opening,
     motion,
   );
   const blocked = menuOpen || selected !== null || opening;
+
+  const positionProjectCard = useCallback((project: Project, focus = false) => {
+    const card = document.getElementById(`project-${project.id}`);
+    if (!card) return;
+    goToProject(project.order - 1, true);
+    const top = card.getBoundingClientRect().top + window.scrollY - 100;
+    if (lenis.current) lenis.current.scrollTo(top, { immediate: true, force: true });
+    else window.scrollTo({ top, behavior: "instant" });
+    if (focus) card.querySelector<HTMLButtonElement>(".project-image")?.focus({ preventScroll: true });
+  }, [goToProject, lenis]);
+
+  const openProject = (project: Project) => {
+    if (selected || closingProject.current) return;
+    history.pushState({ ...history.state, mhdlProject: true }, "", `${projectPath(project.id)}${window.location.search}`);
+    setSelected(project);
+  };
+
+  const closeProject = () => {
+    if (!selected || closingProject.current) return;
+    if (history.state?.mhdlProject) {
+      closingProject.current = true;
+      history.back();
+      return;
+    }
+    history.replaceState(history.state, "", pageUrl);
+    directProject.current = null;
+    setSelected(null);
+    requestAnimationFrame(() => positionProjectCard(selected, true));
+  };
+
+  useEffect(() => {
+    const onPopState = () => {
+      closingProject.current = false;
+      const nextProject = projectAtPath(window.location.pathname);
+      setSelected(nextProject);
+      if (!nextProject && directProject.current) {
+        const project = directProject.current;
+        directProject.current = null;
+        requestAnimationFrame(() => positionProjectCard(project, true));
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [positionProjectCard]);
+
+  useEffect(() => {
+    const project = projectAtPath(window.location.pathname);
+    if (!project) return;
+    let alive = true;
+    void document.fonts.ready.then(() => {
+      if (alive && projectAtPath(window.location.pathname)?.id === project.id) {
+        positionProjectCard(project);
+      }
+    });
+    return () => { alive = false; };
+  }, [positionProjectCard]);
 
   useEffect(() => {
     const main = document.getElementById("main");
@@ -241,7 +299,7 @@ export default function App() {
   useEffect(() => {
     const visitHash = () => {
       const id = window.location.hash.slice(1);
-      if (!window.location.hash) return;
+      if (!window.location.hash || projectAtPath(window.location.pathname)) return;
       history.replaceState(history.state, "", pageUrl);
       if (sectionIds.includes(id)) navigateRef.current(id, true);
     };
@@ -511,13 +569,14 @@ export default function App() {
                   {projects.map((project, index) => (
                     <article
                       className={`project-card project-${project.id}`}
+                      id={`project-${project.id}`}
                       key={project.id}
                       onFocusCapture={() => slider.reveal(index)}
                     >
                       <button
                         className="project-image"
                         type="button"
-                        onClick={() => setSelected(project)}
+                        onClick={() => openProject(project)}
                         aria-label={`${project.title} 상세 보기`}
                       >
                         <img
@@ -554,7 +613,7 @@ export default function App() {
                         <div className="project-actions">
                           <button
                             className="pill"
-                            onClick={() => setSelected(project)}
+                            onClick={() => openProject(project)}
                           >
                             Detail <Arrow diagonal />
                           </button>
@@ -682,7 +741,7 @@ export default function App() {
         </div>
       )}
       {selected && (
-        <ProjectDialog project={selected} onClose={() => setSelected(null)} />
+        <ProjectDialog key={selected.id} project={selected} onClose={closeProject} />
       )}
     </div>
   );

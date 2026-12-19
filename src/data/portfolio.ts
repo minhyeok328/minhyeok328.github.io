@@ -1,5 +1,5 @@
-import type { PortfolioData } from "../types/portfolio";
-import { migamProject } from "./migam";
+import type { PortfolioData } from "../types/portfolio.ts";
+import { migamProject } from "./migam.ts";
 
 export const portfolioData: PortfolioData = {
   profile: {
