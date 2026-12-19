@@ -71,14 +71,12 @@ export interface SkillArea {
   groups: SkillGroup[];
 }
 
-export interface LearningApproach {
-  title: string;
-  messages: string[];
-}
-
 export interface WorkPrinciple {
   title: string;
-  description: string;
+  heading: string;
+  description: string[];
+  quote?: string;
+  conclusion?: string;
 }
 
 export interface ExperienceEntry {
@@ -91,8 +89,6 @@ export interface ExperienceEntry {
 
 export interface PortfolioData {
   profile: Profile;
-  about: string[];
-  learningApproach: LearningApproach;
   workPrinciples: WorkPrinciple[];
   personalProjects: Project[];
   flagshipProject: Project;

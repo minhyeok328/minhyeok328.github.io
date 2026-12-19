@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useEffect,
   useRef,
@@ -39,22 +40,18 @@ function AboutStory() {
   return (
     <details className="story">
       <summary>
-        조금 더 알아보기 <span aria-hidden="true">+</span>
+        배우고 개발하는 방식 <span aria-hidden="true">+</span>
       </summary>
       <div>
-        {data.about.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-        <h3>{data.learningApproach.title}</h3>
-        {data.learningApproach.messages.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-        <h3>함께 일하는 방식</h3>
         {data.workPrinciples.map((principle) => (
-          <div key={principle.title}>
-            <h4>{principle.title}</h4>
-            <p>{principle.description}</p>
-          </div>
+          <Fragment key={principle.heading}>
+            <h3>{principle.heading}</h3>
+            {principle.description.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            {principle.quote && <p><em>{principle.quote}</em></p>}
+            {principle.conclusion && <p><strong>{principle.conclusion}</strong></p>}
+          </Fragment>
         ))}
       </div>
     </details>
@@ -363,17 +360,19 @@ export default function App() {
               <div className="about-grid">
                 <div className="about-heading">
                   <h3>
-                    일상의 불편을 발견하고,
+                    일상의 불편에서 시작해,
                     <br />
-                    <span>서비스로 구현합니다.</span>
+                    <span>하나의 서비스로 만들어 갑니다.</span>
                   </h3>
                 </div>
                 <div className="about-copy">
-                  <p>
-                    MHDL은 제 개발 성장 기록 아카이브입니다. 프로젝트를 만들며
-                    마주한 문제와 기술적 선택, 그 과정에서 배운 점을 기록합니다.
-                  </p>
+                  <p>{data.profile.greeting} 개발자 {data.profile.name}입니다.</p>
                   <p>{data.profile.description}</p>
+                  <p>
+                    화면 설계부터 API와 데이터 처리까지 경험하며 하나의 서비스가
+                    완성되는 과정을 알아가고 있습니다. MHDL에는 그 과정에서
+                    마주한 문제와 선택의 이유, 배운 점을 기록합니다.
+                  </p>
                   <AboutStory />
                   <div className="about-links">
                     <a
@@ -398,12 +397,12 @@ export default function App() {
               <div className="about-bottom">
                 <div
                   className="phrase-window"
-                  aria-label="Understand. Connect. Build."
+                  aria-label="Understand. Build. Connect."
                 >
                   <div className="phrases" aria-hidden="true">
                     <span>Understand.</span>
-                    <span>Connect.</span>
                     <span>Build.</span>
+                    <span>Connect.</span>
                   </div>
                 </div>
               </div>
