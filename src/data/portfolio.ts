@@ -70,7 +70,7 @@ export const portfolioData: PortfolioData = {
     ].join("\n\n"),
     technologies: ["React 19", "TypeScript", "TanStack Query", "Zod", "Figma"],
     teamTechnologies: ["Django", "Celery", "LangGraph", "Pinecone", "AWS"],
-    githubUrl: "https://github.com/SKN26-Final-1st/Final_project",
+    githubUrl: "https://github.com/minhyeok328/Final_project",
     image: "/media/projects/humour/poster.png",
     operatingEnvironment:
       "AWS 팀 배포 환경에서 프론트엔드·API 연동 및 동작 검증",
@@ -185,7 +185,7 @@ export const portfolioData: PortfolioData = {
       ].join("\n\n"),
       technologies: ["Python", "Public API", "JSON", "CSV"],
       teamTechnologies: ["MySQL", "Streamlit"],
-      githubUrl: "https://github.com/joy-riders/joy-riders",
+      githubUrl: "https://github.com/minhyeok328/1st_project",
       image: "/media/projects/vehicle-tco/poster.png",
       evidence: {
         videoSrc: "/media/projects/vehicle-tco/demo.webm",
@@ -253,7 +253,7 @@ export const portfolioData: PortfolioData = {
       ].join("\n\n"),
       technologies: ["Python", "pandas", "scikit-learn", "XGBoost"],
       teamTechnologies: ["MySQL", "FastAPI", "MLflow", "Streamlit"],
-      githubUrl: "https://github.com/SKN26-2nd-1st/2nd_project",
+      githubUrl: "https://github.com/minhyeok328/2nd_project",
       image: "/media/projects/bank-churners/poster.png",
       evidence: {
         videoSrc: "/media/projects/bank-churners/demo.webm",
@@ -323,7 +323,7 @@ export const portfolioData: PortfolioData = {
       ].join("\n\n"),
       technologies: ["LangGraph", "OpenAI API", "RAG", "SQLite", "Streamlit"],
       teamTechnologies: ["Kakao Map API"],
-      githubUrl: "https://github.com/SKN26-3rd-3rd/3rd_project",
+      githubUrl: "https://github.com/minhyeok328/3rd_project",
       image: "/media/projects/pickle/poster.png",
       evidence: {
         videoSrc: "/media/projects/pickle/demo.webm",
@@ -421,7 +421,7 @@ export const portfolioData: PortfolioData = {
         "Figma",
       ],
       teamTechnologies: ["Django ORM", "LangGraph", "Pinecone", "SQLite"],
-      githubUrl: "https://github.com/SKN26-4th-1st/4th_project",
+      githubUrl: "https://github.com/minhyeok328/4th_project",
       image: "/media/projects/lg-home-ai/poster.png",
       evidence: {
         videoSrc: "/media/projects/lg-home-ai/demo.webm",
