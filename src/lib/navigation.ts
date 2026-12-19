@@ -6,9 +6,13 @@ export function getProgress(y: number, height: number, viewport: number) {
 export function getActiveSection(
   sections: { id: string; top: number }[],
   offset: number,
+  atBottom = false,
 ) {
+  const activeSection = atBottom
+    ? sections.at(-1)
+    : sections.filter((section) => section.top <= offset).at(-1);
   return (
-    sections.filter((section) => section.top <= offset).at(-1)?.id ??
+    activeSection?.id ??
     sections[0]?.id ??
     "home"
   );

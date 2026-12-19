@@ -93,6 +93,9 @@ export default function App() {
     motion,
   );
   const blocked = menuOpen || selected !== null || opening;
+  const nextSection =
+    sectionIds[(sectionIds.indexOf(scroll.active) + 1) % sectionIds.length];
+  const backToTop = nextSection === "home";
 
   const positionProjectCard = useCallback((project: Project, focus = false) => {
     const card = document.getElementById(`project-${project.id}`);
@@ -193,21 +196,27 @@ export default function App() {
   }, [blocked, lenis]);
 
   const navigate = useCallback(
-    (id: string, immediate = false) => {
+    (id: string, immediate = false, focus = true) => {
       const element = document.getElementById(id);
       if (!element) return;
-      const offset =
-        id === "about"
-          ? window.innerWidth <= 768
-            ? 150
-            : 235
-          : window.innerWidth <= 768
-            ? 75
-            : 100;
+      const contentSelector = id === "projects"
+        ? ".projects-heading"
+        : id === "contact"
+          ? ".contact-content"
+          : null;
+      const scrollTarget = contentSelector
+        ? element.querySelector(contentSelector) ?? element
+        : element;
+      const mobile = window.innerWidth <= 768;
+      let offset = mobile ? 75 : 100;
+      if (id === "about") offset = mobile ? 150 : 235;
+      if (contentSelector && window.innerWidth > 1080 && window.innerHeight >= 760) {
+        offset = 150;
+      }
       const target =
         id === "home"
           ? 0
-          : element.getBoundingClientRect().top + window.scrollY - offset;
+          : scrollTarget.getBoundingClientRect().top + window.scrollY - offset;
       if (lenis.current)
         lenis.current.scrollTo(target, {
           immediate: immediate || !motion,
@@ -223,7 +232,7 @@ export default function App() {
         "",
         pageUrl,
       );
-      element.focus({ preventScroll: true });
+      if (focus) element.focus({ preventScroll: true });
     },
     [lenis, motion, pageUrl],
   );
@@ -248,16 +257,17 @@ export default function App() {
             ]
           : [];
       });
+      const height = document.documentElement.scrollHeight;
+      const progress = getProgress(window.scrollY, height, window.innerHeight);
+      const atBottom =
+        progress > 0 && window.scrollY >= height - window.innerHeight - 1;
       setScroll({
         active: getActiveSection(
           sections,
           window.innerWidth <= 768 ? 100 : 170,
+          atBottom,
         ),
-        progress: getProgress(
-          window.scrollY,
-          document.documentElement.scrollHeight,
-          window.innerHeight,
-        ),
+        progress,
         scrolled: window.scrollY > 15,
       });
       frame = 0;
@@ -334,32 +344,7 @@ export default function App() {
               </span>
             </h1>
             <Word className="hero-word" />
-            <a
-              href={pageUrl}
-              className="scroll-cue"
-              aria-label="소개 섹션으로 이동"
-              onClick={(event) => {
-                event.preventDefault();
-                navigate("about");
-              }}
-            >
-              <span>SCROLL TO EXPLORE</span>
-              <span className="scroll-cue__arrow" aria-hidden="true">
-                <svg
-                  width="24"
-                  height="28"
-                  viewBox="0 0 24 28"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  focusable="false"
-                >
-                  <path d="M12 4v20m-6-6 6 6 6-6" />
-                </svg>
-              </span>
-            </a>
+            <span className="scroll-prompt">SCROLL TO EXPLORE</span>
           </section>
 
           <section
@@ -661,11 +646,31 @@ export default function App() {
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} SEO MINHYEOK</span>
             <span>MINHYEOK’S DEV LOG</span>
-            <button onClick={() => navigate("home")}>
-              BACK TO TOP <span aria-hidden="true">↑</span>
-            </button>
           </div>
         </footer>
+        <button
+          type="button"
+          className={`scroll-cue${backToTop ? " scroll-cue--up" : ""}`}
+          aria-label={backToTop ? "맨 위로 이동" : "다음 섹션으로 이동"}
+          title={backToTop ? "Back to top" : "Next section"}
+          onClick={() => navigate(nextSection, false, false)}
+        >
+          <span className="scroll-cue__arrow" aria-hidden="true">
+            <svg
+              width="24"
+              height="28"
+              viewBox="0 0 24 28"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              focusable="false"
+            >
+              <path d="M12 4v20m-6-6 6 6 6-6" />
+            </svg>
+          </span>
+        </button>
       </div>
       {opening && (
         <div

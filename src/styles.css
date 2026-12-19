@@ -220,37 +220,45 @@ summary::-webkit-details-marker {
 .letter-3 .glyph {
   transform: rotate(4deg);
 }
-.scroll-cue {
+.scroll-prompt {
   position: absolute;
   left: 40px;
-  right: 40px;
-  bottom: 12px;
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: space-between;
+  bottom: 26px;
   font: 400 10px/1.5 var(--font-display);
   letter-spacing: 0.12em;
   color: var(--muted);
 }
+.scroll-cue {
+  position: fixed;
+  right: max(40px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--blue);
+  box-shadow: 0 4px 18px #182b3814;
+}
 .scroll-cue__arrow {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--blue);
+  transition: transform 240ms ease;
+}
+.scroll-cue--up .scroll-cue__arrow {
+  transform: rotate(180deg);
 }
 .scroll-cue__arrow svg {
   display: block;
   transition: transform 180ms ease;
 }
 .scroll-cue:focus-visible {
-  outline: none;
-}
-.scroll-cue:focus-visible .scroll-cue__arrow {
   outline: 2px solid var(--blue);
   outline-offset: 4px;
-  border-radius: 4px;
 }
 .about {
   position: relative;
@@ -832,6 +840,9 @@ summary::-webkit-details-marker {
 .contact {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   padding-top: 165px;
 }
 .contact-content {
@@ -890,33 +901,19 @@ summary::-webkit-details-marker {
 .footer-bottom {
   position: relative;
   z-index: 3;
+  margin-top: auto;
   border-top: 1px solid var(--line);
   background: white;
   display: flex;
   align-items: center;
   gap: 32px;
-  padding: 22px 40px;
+  padding: 22px 112px 22px 40px;
   font: 400 9px/1.5 var(--font-display);
   letter-spacing: 0.06em;
   color: var(--muted);
 }
 .footer-bottom > span:nth-child(2) {
   margin-right: auto;
-}
-.footer-bottom button {
-  background: none;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 6px 0;
-  min-height: 36px;
-  font-size: 10px;
-}
-.footer-bottom button:last-child > span {
-  font-size: 19px;
-}
-.footer-bottom button:last-child {
-  margin-left: auto;
 }
 .opening {
   position: fixed;
@@ -985,8 +982,7 @@ summary::-webkit-details-marker {
   }
   .text-link:hover,
   .social-links a:hover,
-  .email-link:hover,
-  .footer-bottom button:hover {
+  .email-link:hover {
     color: var(--blue);
   }
   .story summary:hover {
@@ -1136,7 +1132,7 @@ summary::-webkit-details-marker {
   }
   .footer-bottom {
     gap: 22px;
-    padding-inline: 30px;
+    padding-left: 30px;
   }
 }
 @media (max-width: 768px) {
@@ -1187,11 +1183,16 @@ summary::-webkit-details-marker {
   .hero-word .letter-0 .glyph {
     font-size: 53vw;
   }
-  .scroll-cue {
+  .scroll-prompt {
     left: 22px;
-    right: 22px;
-    bottom: 6px;
+    bottom: 20px;
     font-size: 8px;
+  }
+  .scroll-cue {
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 48px;
+    height: 48px;
   }
   .scroll-cue__arrow svg {
     width: 21px;
@@ -1373,6 +1374,9 @@ summary::-webkit-details-marker {
   .contact {
     padding-top: 32px;
   }
+  .contact-content {
+    margin-bottom: 40px;
+  }
   .contact-heading {
     display: block;
     margin-top: 22px;
@@ -1404,8 +1408,7 @@ summary::-webkit-details-marker {
     display: none;
   }
   .footer-bottom {
-    margin-top: 40px;
-    padding: 20px;
+    padding: 20px 82px 20px 20px;
     gap: 8px 16px;
     flex-wrap: wrap;
     font-size: 8px;
@@ -1417,9 +1420,6 @@ summary::-webkit-details-marker {
   .footer-bottom > span:nth-child(2) {
     margin: 0;
     text-align: right;
-  }
-  .footer-bottom button {
-    font-size: 9px;
   }
   .opening-word {
     font-size: 22vw;
@@ -1459,7 +1459,7 @@ summary::-webkit-details-marker {
     font-size: 8px;
   }
   .footer-bottom {
-    padding-inline: 14px;
+    padding-left: 14px;
   }
 }
 @media (max-width: 319px) {

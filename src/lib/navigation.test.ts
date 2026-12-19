@@ -32,6 +32,7 @@ describe("document navigation", () => {
     expect(
       getActiveSection([...sections, { id: "contact", top: 160 }], 170),
     ).toBe("contact");
+    expect(getActiveSection(sections, 170, true)).toBe("contact");
   });
   it("advances a deliberate short drag but ignores small pointer movement", () => {
     expect(getDragTargetIndex(2, 2, 90, 6)).toBe(3);
