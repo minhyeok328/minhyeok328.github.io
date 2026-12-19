@@ -85,8 +85,7 @@ export default function App() {
   const [reduced, setReduced] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const [motionDisabled, setMotionDisabled] = useState(false);
-  const motion = !reduced && !motionDisabled;
+  const motion = !reduced;
   const [opening, setOpening] = useState(
     () =>
       !projectAtPath(window.location.pathname) &&
@@ -703,18 +702,6 @@ export default function App() {
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} SEO MINHYEOK</span>
             <span>MINHYEOK’S DEV LOG</span>
-            <button
-              onClick={() => setMotionDisabled((value) => !value)}
-              aria-pressed={motionDisabled}
-              disabled={reduced}
-            >
-              {reduced
-                ? "모션 줄이기 적용 중"
-                : motionDisabled
-                  ? "모션 켜기"
-                  : "모션 끄기"}{" "}
-              <span aria-hidden="true">{motion ? "◉" : "○"}</span>
-            </button>
             <button onClick={() => navigate("home")}>
               BACK TO TOP <span aria-hidden="true">↑</span>
             </button>

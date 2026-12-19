@@ -964,8 +964,8 @@ summary::-webkit-details-marker {
 .footer-bottom button:last-child > span {
   font-size: 19px;
 }
-.footer-bottom button:disabled {
-  opacity: 0.7;
+.footer-bottom button:last-child {
+  margin-left: auto;
 }
 .opening {
   position: fixed;
