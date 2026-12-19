@@ -482,15 +482,11 @@ summary::-webkit-details-marker {
   margin-top: 84px;
   background: #f2f9fe;
 }
-/* Expanded content must scroll in full before the next card enters. */
-.skills-stack:has(.experience[open]) {
-  perspective: none;
-}
-.skills-stack:has(.experience[open]) .skill-card {
-  position: relative;
-  top: auto;
-  transform: none !important;
-  filter: none !important;
+/* Keep the stack motion while allowing a tall expanded card to scroll into view. */
+@media (min-width: 1081px) and (min-height: 680px) {
+  .site:not(.motion-off) .skill-card--core:has(.experience[open]) {
+    top: min(130px, calc(100dvh - var(--skill-core-height, 0px) - 24px));
+  }
 }
 .skill-card-heading {
   display: flex;

@@ -68,6 +68,16 @@ export function useMotion(
         smooth.on("scroll", ScrollTrigger.update);
         gsap.ticker.add(tick);
 
+        const coreCard = root.current?.querySelector<HTMLElement>(".skill-card--core");
+        const updateCoreHeight = () => {
+          if (coreCard) {
+            coreCard.style.setProperty("--skill-core-height", `${coreCard.offsetHeight}px`);
+          }
+        };
+        updateCoreHeight();
+        const coreObserver = new ResizeObserver(updateCoreHeight);
+        if (coreCard) coreObserver.observe(coreCard);
+
         const scatter = [
           { x: -110, y: 240, rotation: 18 },
           { x: -25, y: 160, rotation: -12 },
@@ -126,6 +136,8 @@ export function useMotion(
             );
           });
         return () => {
+          coreObserver.disconnect();
+          coreCard?.style.removeProperty("--skill-core-height");
           gsap.ticker.remove(tick);
           smooth.destroy();
           lenis.current = null;
