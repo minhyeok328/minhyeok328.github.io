@@ -18,24 +18,6 @@ import { useMotion } from "./useMotion";
 import { useProjectSlider } from "./useProjectSlider";
 
 const sectionIds = ["home", "about", "skills", "projects", "contact"];
-const usage = [
-  [
-    "화면부터 API까지 구현합니다.",
-    "React·TypeScript와 Django REST Framework로 화면·API를 구현하고, 응답 검증과 요청·오류 상태를 처리합니다.",
-  ],
-  [
-    "출처가 다른 데이터를 통합합니다.",
-    "출처별 수집·정규화와 중복 병합 기준을 정하고, 원본·출처·충돌 기록을 보존합니다.",
-  ],
-  [
-    "AI 흐름을 단계별로 구성합니다.",
-    "질문 분류부터 조건 추출, 검색과 생성까지 LangGraph로 구조화합니다.",
-  ],
-  [
-    "동작을 확인하고 기준을 공유합니다.",
-    "테스트·QA와 인터페이스 문서로 구현 결과를 확인하고 팀의 기준을 맞춥니다.",
-  ],
-];
 
 function Word({ className = "" }: { className?: string }) {
   return (
@@ -468,73 +450,50 @@ export default function App() {
             aria-labelledby="skills-title"
           >
             <div className="section-side">
-              <p className="eyebrow">02 / WHAT I USE</p>
+              <p className="eyebrow">02 / WHAT I'VE LEARNED</p>
               <h2 id="skills-title">
                 SKILLS<span className="title-period">.</span>
               </h2>
-              <p>
-                기술을 이해하고,
-                <br />
-                필요한 곳에 연결합니다.
-              </p>
             </div>
             <div className="skills-stack">
-              <article className="skill-card skill-card--core">
-                <div className="skill-card-heading">
-                  <h3>Core stack</h3>
-                </div>
-                <div className="skill-groups">
-                  {data.skillGroups.map((group) => (
-                    <div className="skill-group" key={group.title}>
-                      <h4>{group.title}</h4>
-                      <ul className="skill-tags">
-                        {group.primary.map((skill) => (
-                          <li key={skill}>{skill}</li>
-                        ))}
-                      </ul>
+              {data.skillAreas.map((area) => (
+                <div className={`skill-card-layer skill-card-layer--${area.id}`} key={area.id}>
+                  <article className={`skill-card skill-card--${area.id}`}>
+                    <div className="skill-card-heading">
+                      <h3>{area.title}</h3>
                     </div>
-                  ))}
+                    <div className="skill-groups">
+                      {area.groups.map((group) => (
+                        <div className="skill-group" key={group.title}>
+                          <h4>{group.title}</h4>
+                          <ul className="skill-tags">
+                            {group.technologies.map((skill) => (
+                              <li key={skill}>{skill}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                    {area.id === "development" && (
+                      <p className="skill-card-note">
+                        공부와 프로젝트를 통해 접하고 사용해 본 기술들입니다.
+                      </p>
+                    )}
+                    {area.id === "data-ai" && (
+                      <a
+                        className="text-link"
+                        href={pageUrl}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          navigate("projects");
+                        }}
+                      >
+                        프로젝트에서 살펴보기 <Arrow />
+                      </a>
+                    )}
+                  </article>
                 </div>
-                <details className="experience">
-                  <summary>
-                    함께 사용하고 연동한 기술 <span aria-hidden="true">+</span>
-                  </summary>
-                  <dl>
-                    {data.skillGroups.map((group) => (
-                      <div key={group.title}>
-                        <dt>{group.title}</dt>
-                        <dd>{group.experience.join(" · ")}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </details>
-              </article>
-              <article className="skill-card skill-card--practice">
-                <div className="skill-card-heading">
-                  <h3>In practice</h3>
-                </div>
-                <ol className="skill-usage">
-                  {usage.map(([title, description], index) => (
-                    <li key={title}>
-                      <span className="micro-number">0{index + 1}</span>
-                      <div>
-                        <h4>{title}</h4>
-                        <p>{description}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-                <a
-                  className="text-link"
-                  href={pageUrl}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    navigate("projects");
-                  }}
-                >
-                  프로젝트에서 살펴보기 <Arrow />
-                </a>
-              </article>
+              ))}
             </div>
           </section>
 

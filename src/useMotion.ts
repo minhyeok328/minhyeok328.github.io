@@ -73,15 +73,29 @@ export function useMotion(
         smooth.on("scroll", ScrollTrigger.update);
         gsap.ticker.add(tick);
 
-        const coreCard = root.current?.querySelector<HTMLElement>(".skill-card--core");
-        const updateCoreHeight = () => {
-          if (coreCard) {
-            coreCard.style.setProperty("--skill-core-height", `${coreCard.offsetHeight}px`);
-          }
+        const skillSection = root.current?.querySelector<HTMLElement>(".skills");
+        const skillStack = skillSection?.querySelector<HTMLElement>(".skills-stack");
+        const developmentCard = skillStack?.querySelector<HTMLElement>(".skill-card--development");
+        const dataCard = skillStack?.querySelector<HTMLElement>(".skill-card--data-ai");
+        const dataLayer = skillStack?.querySelector<HTMLElement>(".skill-card-layer--data-ai");
+        const updateSkillStack = () => {
+          if (!skillSection || !developmentCard || !dataCard) return;
+          const peek = parseFloat(getComputedStyle(skillSection).getPropertyValue("--skill-stack-peek"));
+          const stackHeight = Math.max(developmentCard.offsetHeight, dataCard.offsetHeight + peek);
+          skillSection.style.setProperty("--skill-stack-height", `${stackHeight}px`);
+          skillSection.style.setProperty("--skill-development-spacer", `${stackHeight - developmentCard.offsetHeight}px`);
+          skillSection.style.setProperty("--skill-data-spacer", `${stackHeight - dataCard.offsetHeight - peek}px`);
+          // Leave room for the fixed header and keep taller cards fully readable.
+          skillSection.toggleAttribute("data-stacked", stackHeight <= window.innerHeight - 108);
         };
-        updateCoreHeight();
-        const coreObserver = new ResizeObserver(updateCoreHeight);
-        if (coreCard) coreObserver.observe(coreCard);
+        updateSkillStack();
+        const skillObserver = new ResizeObserver(() => {
+          updateSkillStack();
+          ScrollTrigger.refresh();
+        });
+        if (developmentCard) skillObserver.observe(developmentCard);
+        if (dataCard) skillObserver.observe(dataCard);
+        window.addEventListener("resize", updateSkillStack);
 
         const scatter = [
           { x: -110, y: 240, rotation: 18 },
@@ -103,22 +117,27 @@ export function useMotion(
               },
             });
           });
-        gsap.fromTo(
-          ".skill-card--core",
-          { filter: "brightness(1)" },
-          {
-            scale: 0.9,
-            rotateX: -10,
-            filter: "brightness(.96)",
-            transformOrigin: "50% 0%",
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".skill-card--practice",
-              start: "top 85%",
-              end: "top 150px",
-              scrub: 1,
+        const stackEntry = gsap.timeline({
+          defaults: { ease: "none", transformOrigin: "50% 0%" },
+          scrollTrigger: {
+            trigger: ".skill-card-layer--data-ai",
+            start: "top 85%",
+            end: () => {
+              const top = dataLayer ? parseFloat(getComputedStyle(dataLayer).top) : NaN;
+              return `top ${Number.isFinite(top) ? top : 206}px`;
             },
+            scrub: 0.7,
           },
+        });
+        stackEntry.fromTo(".skill-card--development",
+          { scale: 1, rotateX: 0, filter: "brightness(1)" },
+          { scale: 0.9, rotateX: -10, filter: "brightness(.96)" },
+          0,
+        );
+        stackEntry.fromTo(".skill-card--data-ai",
+          { scale: 1, rotateX: 0, filter: "brightness(1)" },
+          { scale: 0.96, rotateX: -5, filter: "brightness(.99)" },
+          0,
         );
 
         gsap.utils
@@ -141,8 +160,12 @@ export function useMotion(
             );
           });
         return () => {
-          coreObserver.disconnect();
-          coreCard?.style.removeProperty("--skill-core-height");
+          skillObserver.disconnect();
+          window.removeEventListener("resize", updateSkillStack);
+          skillSection?.removeAttribute("data-stacked");
+          skillSection?.style.removeProperty("--skill-stack-height");
+          skillSection?.style.removeProperty("--skill-development-spacer");
+          skillSection?.style.removeProperty("--skill-data-spacer");
           gsap.ticker.remove(tick);
           smooth.destroy();
           lenis.current = null;

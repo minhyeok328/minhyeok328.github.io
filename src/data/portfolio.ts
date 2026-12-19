@@ -491,53 +491,55 @@ export const portfolioData: PortfolioData = {
       },
     },
   ],
-  skillGroups: [
+  skillAreas: [
     {
-      title: "Frontend",
-      primary: ["React", "TypeScript", "Axios", "TanStack Query", "Zod"],
-      experience: [
-        "JavaScript",
-        "Tailwind CSS",
-        "Ant Design",
-        "Django Templates",
-        "Streamlit",
-        "Figma",
+      id: "development",
+      title: "Development",
+      groups: [
+        {
+          title: "Frontend",
+          technologies: ["HTML", "CSS", "JavaScript", "TypeScript", "React"],
+        },
+        {
+          title: "Backend",
+          technologies: ["Python", "Django", "Django REST Framework", "FastAPI"],
+        },
+        {
+          title: "Database",
+          technologies: ["SQL", "MySQL", "SQLite"],
+        },
+        {
+          title: "Testing",
+          technologies: ["Vitest", "Playwright"],
+        },
+        {
+          title: "DevOps & Tools",
+          technologies: ["Git", "GitHub", "Docker", "GitHub Actions", "AWS"],
+        },
       ],
     },
     {
-      title: "LLM Application",
-      primary: [
-        "LangGraph",
-        "LangChain",
-        "RAG",
-        "OpenAI API",
-        "Structured Output",
-      ],
-      experience: ["Pinecone integration"],
-    },
-    {
-      title: "Backend & Data",
-      primary: [
-        "Python",
-        "Django REST Framework",
-        "SQLite",
-        "pandas",
-        "scikit-learn",
-        "XGBoost",
-      ],
-      experience: [
-        "FastAPI consumption",
-        "MySQL/SQLite integration",
-        "Celery/MLflow boundary",
-      ],
-    },
-    {
-      title: "Quality & Delivery",
-      primary: ["Vitest", "Testing Library", "MSW", "Playwright", "Git/GitHub"],
-      experience: [
-        "Docker",
-        "GitHub Actions",
-        "AWS deployment integration & verification",
+      id: "data-ai",
+      title: "Data & AI",
+      groups: [
+        {
+          title: "Data Collection & Analysis",
+          technologies: [
+            "Beautiful Soup", "Selenium", "NumPy", "pandas", "Matplotlib", "Streamlit",
+          ],
+        },
+        {
+          title: "Machine Learning",
+          technologies: ["scikit-learn", "XGBoost"],
+        },
+        {
+          title: "Deep Learning",
+          technologies: ["PyTorch", "Hugging Face Transformers"],
+        },
+        {
+          title: "LLM Applications",
+          technologies: ["OpenAI API", "LangChain", "LangGraph", "RAG", "Pinecone"],
+        },
       ],
     },
   ],

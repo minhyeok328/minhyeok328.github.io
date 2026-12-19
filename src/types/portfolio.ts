@@ -62,8 +62,13 @@ export interface Project {
 
 export interface SkillGroup {
   title: string;
-  primary: string[];
-  experience: string[];
+  technologies: string[];
+}
+
+export interface SkillArea {
+  id: "development" | "data-ai";
+  title: string;
+  groups: SkillGroup[];
 }
 
 export interface LearningApproach {
@@ -92,6 +97,6 @@ export interface PortfolioData {
   personalProjects: Project[];
   flagshipProject: Project;
   journeyProjects: Project[];
-  skillGroups: SkillGroup[];
+  skillAreas: SkillArea[];
   experiences: ExperienceEntry[];
 }
