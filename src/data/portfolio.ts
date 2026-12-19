@@ -187,6 +187,7 @@ export const portfolioData: PortfolioData = {
       image: "/media/projects/vehicle-tco/poster.png",
       evidence: {
         videoSrc: "/media/projects/vehicle-tco/demo.webm",
+        featuredScreenshotIndex: 1,
         disclosure:
           "로컬 MariaDB의 실제 적재 데이터를 사용한 데모입니다. 유가 API Key가 없는 상태에서 1,650원/L 고정 대체값을 사용했으며 외부 유가·공공데이터 호출은 실행하지 않았습니다.",
         screenshots: [
@@ -423,6 +424,7 @@ export const portfolioData: PortfolioData = {
       image: "/media/projects/lg-home-ai/poster.png",
       evidence: {
         videoSrc: "/media/projects/lg-home-ai/demo.webm",
+        featuredScreenshotIndex: 2,
         disclosure:
           "합성 계정과 로컬 데이터로 촬영한 데모입니다. 검색·상세·찜·챗봇 화면을 검증했으며 녹화 과정에서 AI·RAG 외부 호출은 실행하지 않았습니다.",
         screenshots: [

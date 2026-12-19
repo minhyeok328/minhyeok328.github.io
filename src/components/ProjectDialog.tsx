@@ -39,8 +39,11 @@ export function ProjectDialog({
   const backdropPressRef = useRef(false);
   const previousGalleryStateRef = useRef(false);
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
+  const [copyStatus, setCopyStatus] = useState("");
   const titleId = useId();
   const screenshots = project.evidence?.screenshots ?? [];
+  const featuredIndex = project.evidence?.featuredScreenshotIndex ?? 0;
+  const featured = screenshots[featuredIndex];
   const growthParagraphs = project.growth
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.trim())
@@ -84,6 +87,14 @@ export function ProjectDialog({
   };
 
   const closeGallery = () => setGalleryIndex(null);
+  const copyProjectLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopyStatus("링크가 복사되었습니다.");
+    } catch {
+      setCopyStatus("주소창에서 프로젝트 링크를 복사해 주세요.");
+    }
+  };
 
   const moveGallery = (direction: number) => {
     setGalleryIndex((current) =>
@@ -161,21 +172,52 @@ export function ProjectDialog({
         hidden={isGalleryOpen}
         data-lenis-prevent
       >
-        <section className="project-dialog__intro" aria-label="프로젝트 요약">
-          <p className="project-dialog__period">{project.period}</p>
-          <p className="project-dialog__description">{project.description}</p>
-          {project.cardRoleSummary && (
-            <p className="project-dialog__role">{project.cardRoleSummary}</p>
+        <section
+          className={`project-dialog__intro${featured ? " project-dialog__intro--featured" : ""}`}
+          aria-label="프로젝트 요약"
+        >
+          <div className="project-dialog__summary">
+            <p className="project-dialog__period">{project.period}</p>
+            <p className="project-dialog__description">{project.description}</p>
+            {project.cardRoleSummary && (
+              <p className="project-dialog__role">{project.cardRoleSummary}</p>
+            )}
+            <div className="project-dialog__actions">
+              <a
+                className="project-dialog__link"
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub에서 코드 보기 <span aria-hidden="true">↗</span>
+                <span className="project-dialog__sr-only"> (새 탭)</span>
+              </a>
+              <button
+                type="button"
+                className="project-dialog__link project-dialog__copy"
+                onClick={copyProjectLink}
+              >
+                링크 복사 <span aria-hidden="true">⧉</span>
+              </button>
+            </div>
+            <p className="project-dialog__copy-status" role="status">{copyStatus}</p>
+          </div>
+          {featured && (
+            <figure className="project-dialog__featured">
+              <button
+                className="project-dialog__screenshot project-dialog__featured-image"
+                type="button"
+                onClick={(event) => openGallery(featuredIndex, event.currentTarget)}
+                aria-label={`${featured.title} 이미지 크게 보기`}
+              >
+                <img src={featured.src} alt={featured.alt} />
+                <span>
+                  {featured.title}<span aria-hidden="true">↗</span>
+                </span>
+              </button>
+              <figcaption>{featured.caption}</figcaption>
+            </figure>
           )}
-          <a
-            className="project-dialog__link"
-            href={project.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub에서 코드 보기 <span aria-hidden="true">↗</span>
-            <span className="project-dialog__sr-only"> (새 탭)</span>
-          </a>
         </section>
 
         {!!project.detail?.overview?.length && (
@@ -244,7 +286,7 @@ export function ProjectDialog({
             </p>
             {screenshots.length > 0 && (
               <div className="project-dialog__screenshots">
-                {screenshots.map((screenshot, index) => (
+                {screenshots.map((screenshot, index) => index !== featuredIndex && (
                   <button
                     className="project-dialog__screenshot"
                     type="button"

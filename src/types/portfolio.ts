@@ -35,6 +35,7 @@ export interface ProjectEvidenceScreenshot {
 }
 
 export interface ProjectEvidence {
+  featuredScreenshotIndex?: number;
   videoSrc?: string;
   disclosure: string;
   screenshots: ProjectEvidenceScreenshot[];
