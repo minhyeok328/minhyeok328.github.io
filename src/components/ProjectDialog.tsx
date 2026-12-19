@@ -23,6 +23,12 @@ const decisionFields: {
   { key: "reflection", label: "배운 점" },
 ];
 
+interface GallerySelection {
+  index: number;
+  previousIndex?: number;
+  direction?: -1 | 1;
+}
+
 export function ProjectDialog({
   project,
   onClose,
@@ -38,7 +44,7 @@ export function ProjectDialog({
   const detailScrollRef = useRef(0);
   const backdropPressRef = useRef(false);
   const previousGalleryStateRef = useRef(false);
-  const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
+  const [gallery, setGallery] = useState<GallerySelection | null>(null);
   const [copyStatus, setCopyStatus] = useState("");
   const titleId = useId();
   const screenshots = project.evidence?.screenshots ?? [];
@@ -48,8 +54,10 @@ export function ProjectDialog({
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
-  const currentImage =
-    galleryIndex === null ? undefined : screenshots[galleryIndex];
+  const currentImage = gallery === null ? undefined : screenshots[gallery.index];
+  const previousImage = gallery?.previousIndex === undefined
+    ? undefined
+    : screenshots[gallery.previousIndex];
   const isGalleryOpen = currentImage !== undefined;
 
   useEffect(() => {
@@ -83,10 +91,10 @@ export function ProjectDialog({
   const openGallery = (index: number, trigger: HTMLButtonElement) => {
     galleryTriggerRef.current = trigger;
     detailScrollRef.current = detailRef.current?.scrollTop ?? 0;
-    setGalleryIndex(index);
+    setGallery({ index });
   };
 
-  const closeGallery = () => setGalleryIndex(null);
+  const closeGallery = () => setGallery(null);
   const copyProjectLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -96,11 +104,16 @@ export function ProjectDialog({
     }
   };
 
-  const moveGallery = (direction: number) => {
-    setGalleryIndex((current) =>
+  const moveGallery = (direction: -1 | 1) => {
+    if (screenshots.length < 2) return;
+    setGallery((current) =>
       current === null
         ? null
-        : wrapIndex(current + direction, screenshots.length),
+        : {
+          index: wrapIndex(current.index + direction, screenshots.length),
+          previousIndex: current.index,
+          direction,
+        },
     );
   };
 
@@ -284,9 +297,9 @@ export function ProjectDialog({
             <p className="project-dialog__disclosure">
               {project.evidence.disclosure}
             </p>
-            {screenshots.length > 0 && (
+            {screenshots.some((screenshot, index) => index !== featuredIndex && !screenshot.galleryOnly) && (
               <div className="project-dialog__screenshots">
-                {screenshots.map((screenshot, index) => index !== featuredIndex && (
+                {screenshots.map((screenshot, index) => index !== featuredIndex && !screenshot.galleryOnly && (
                   <button
                     className="project-dialog__screenshot"
                     type="button"
@@ -352,7 +365,7 @@ export function ProjectDialog({
         </aside>
       </div>
 
-      {currentImage && (
+      {gallery && currentImage && (
         <section
           className="project-dialog__gallery"
           aria-label="프로젝트 화면 갤러리"
@@ -368,42 +381,45 @@ export function ProjectDialog({
               ← 상세로
             </button>
             <span aria-live="polite" aria-atomic="true">
-              {(galleryIndex ?? 0) + 1} / {screenshots.length}
+              {gallery.index + 1} / {screenshots.length}
             </span>
           </div>
           <figure className="project-dialog__gallery-figure">
-            <div className="project-dialog__gallery-image">
-              <img src={currentImage.src} alt={currentImage.alt} />
+            <div
+              className={`project-dialog__gallery-image${screenshots.length > 1 ? " project-dialog__gallery-image--multiple" : ""}`}
+              data-direction={gallery.direction}
+            >
+              {previousImage && (
+                <div
+                  key={`previous-${previousImage.src}`}
+                  className="project-dialog__gallery-slide project-dialog__gallery-slide--outgoing"
+                  aria-hidden="true"
+                >
+                  <img src={previousImage.src} alt="" />
+                </div>
+              )}
+              <div
+                key={currentImage.src}
+                className={`project-dialog__gallery-slide${gallery.direction ? " project-dialog__gallery-slide--incoming" : ""}`}
+              >
+                <img src={currentImage.src} alt={currentImage.alt} />
+              </div>
+              {screenshots.length > 1 && (
+                <nav className="project-dialog__gallery-navigation" aria-label="이미지 이동">
+                  <button type="button" onClick={() => moveGallery(-1)} aria-label="이전 이미지">
+                    <span aria-hidden="true">←</span>
+                  </button>
+                  <button type="button" onClick={() => moveGallery(1)} aria-label="다음 이미지">
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </nav>
+              )}
             </div>
             <figcaption aria-live="polite" aria-atomic="true">
               <h3>{currentImage.title}</h3>
               <p>{currentImage.caption}</p>
             </figcaption>
           </figure>
-          <nav
-            className="project-dialog__gallery-navigation"
-            aria-label="이미지 이동"
-          >
-            <button
-              type="button"
-              onClick={() => moveGallery(-1)}
-              disabled={screenshots.length < 2}
-              aria-label="이전 이미지"
-            >
-              ← 이전
-            </button>
-            <span className="project-dialog__gallery-hint">
-              방향키로도 넘길 수 있어요
-            </span>
-            <button
-              type="button"
-              onClick={() => moveGallery(1)}
-              disabled={screenshots.length < 2}
-              aria-label="다음 이미지"
-            >
-              다음 →
-            </button>
-          </nav>
         </section>
       )}
     </dialog>

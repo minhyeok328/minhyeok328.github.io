@@ -32,6 +32,7 @@ export interface ProjectEvidenceScreenshot {
   alt: string;
   title: string;
   caption: string;
+  galleryOnly?: boolean;
 }
 
 export interface ProjectEvidence {

@@ -43,6 +43,13 @@ export const loconomyProject: Project = {
         title: "지도 탐색 프로토타입",
         caption: "지도 위에서 지역을 선택하고 주요 지표를 살펴보는 서비스의 초기 화면 구상입니다.",
       },
+      {
+        src: "/media/projects/loconomy/prototype-detail.svg",
+        alt: "주요 지표와 추세 차트를 표시하는 Loconomy 지역 상세 분석 기획 프로토타입",
+        title: "지역 상세 분석 프로토타입",
+        caption: "선택한 지역의 주거와 상권 지표, 변화 추세를 확인하는 화면 구상입니다.",
+        galleryOnly: true,
+      },
     ],
   },
   detail: {
