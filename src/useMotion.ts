@@ -42,7 +42,11 @@ export function useMotion(
           },
         });
         gsap.from(".about-links > *", {
-          x: 60,
+          x: (_index: number, target: HTMLElement) => {
+            const panel = target.closest(".about-panel");
+            const padding = panel ? parseFloat(getComputedStyle(panel).paddingRight) : 60;
+            return Math.min(60, Math.max(0, padding));
+          },
           opacity: 0,
           stagger: 0.12,
           scrollTrigger: {
@@ -50,6 +54,7 @@ export function useMotion(
             start: "top 95%",
             end: "top 78%",
             scrub: 0.5,
+            invalidateOnRefresh: true,
           },
         });
       },
