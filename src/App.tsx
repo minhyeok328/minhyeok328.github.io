@@ -523,7 +523,7 @@ export default function App() {
                       >
                         <img
                           src={project.image}
-                          alt={`${project.title} 실제 서비스 화면`}
+                          alt={project.evidence?.screenshots.find((screenshot) => screenshot.src === project.image)?.alt ?? `${project.title} 대표 이미지`}
                           width="1440"
                           height="900"
                           loading="lazy"

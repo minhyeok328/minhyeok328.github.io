@@ -1,5 +1,6 @@
 import type { PortfolioData } from "../types/portfolio.ts";
 import { migamProject } from "./migam.ts";
+import { loconomyProject } from "./loconomy.ts";
 
 export const portfolioData: PortfolioData = {
   profile: {
@@ -47,7 +48,7 @@ export const portfolioData: PortfolioData = {
       conclusion: "각자의 작업이 자연스럽게 연결되어 하나의 서비스가 되는 과정, 그것이 제가 지향하는 협업입니다.",
     },
   ],
-  personalProjects: [migamProject],
+  personalProjects: [loconomyProject, migamProject],
   flagshipProject: {
     id: "humour",
     order: 5,

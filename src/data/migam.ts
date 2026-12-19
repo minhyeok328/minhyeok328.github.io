@@ -2,7 +2,7 @@ import type { Project } from "../types/portfolio.ts";
 
 export const migamProject: Project = {
   id: "migam",
-  order: 1,
+  order: 2,
   stage: "개인 프로젝트",
   period: "2026.09",
   title: "MIGAM",

@@ -672,6 +672,20 @@ summary::-webkit-details-marker {
 .project-migam .project-image {
   background: #e5e2d8;
 }
+.project-loconomy {
+  background: #f2f6f1;
+}
+.project-loconomy .project-image {
+  background: #dfe8dc;
+  padding: 24px;
+  justify-content: center;
+}
+.project-loconomy .project-image > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  box-shadow: none;
+}
 .project-lg-home-ai {
   background: #fbf6f8;
 }
