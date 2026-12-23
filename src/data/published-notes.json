@@ -1,1 +1,2985 @@
-[]
+[
+  {
+    "id": "first-print",
+    "title": "Python 표현식과 값: 출력, 자료형, 산술 연산",
+    "summary": "출력된 모양으로 자료형을 판단할 수 없다. 표현식의 값이 먼저 결정되고, 출력은 그 값을 보여 주는 별도 작업이다.",
+    "category": "Python",
+    "topic": "값과 제어",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 0,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**리터럴과 이름.** 따옴표 안의 2는 문자이고 따옴표 없는 2는 정수다. 대입은 이미 계산한 객체에 이름을 연결한다.\n\n**계산 순서.** 괄호 안을 먼저 평가한다. 곱셈과 나눗셈은 덧셈보다 먼저 적용되므로 잔마다 할인할 때에는 단가에서 할인을 뺀 뒤 잔 수를 곱한다.\n\n**확인 지점.** 화면에 찍는 것과 값을 반환하는 것은 다르다. print의 반환값은 None이라 금액 계산에 다시 쓸 수 없다."
+      },
+      {
+        "title": "값과 연산자의 계약",
+        "markdown": "| 문법 | 입력 → 결과 | 혼동하기 쉬운 점 |\n|---|---|---|\n| `print(*objects, sep=\" \", end=\"\\n\")` | 여러 값을 텍스트로 표시 → `None` | sep은 값 사이, end는 호출 끝에 붙음 |\n| `int(\"20\")` / `str(20)` | 새 정수 / 새 문자열 | 원본 변수의 타입이 저절로 바뀌지 않음 |\n| `a / b` / `a // b` | 일반 나눗셈 / 내림 몫 | `-3 // 2 == -2`이므로 0 방향 자르기와 다름 |\n| `a % b` | 나머지 | 정수 b가 0이면 나눗셈과 마찬가지로 예외 |\n| `a ** n` | 거듭제곱 | `(2 + 3) ** 2`와 `2 + 3 ** 2`는 다른 식 |\n\n숫자를 계산할 값과 보이는 모양으로 분리하면 값에 통화 기호를 너무 일찍 붙이지 않게 된다. `f\"{amount:,}원\"`은 표시용 문자열을 만들 뿐 숫자 `amount` 자체를 바꾸지 않는다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article first-print`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 값·식·문자열의 콘솔 출력",
+        "markdown": "파일을 위에서 아래로 한 줄씩 읽는다. `print`는 값을 보여 주는 내장 함수다. 괄호 안에 보여 줄 것을 넣고, 글자는 따옴표로 감싼다. 쉼표는 한 번의 호출에 여러 값을 넘긴다는 뜻이다.\n\n```python\nprint(\"차\")\nprint(\"가격\", 1000 + 500)\nprint(\"1000 + 500\")\n```\n\n**출력**\n\n```text\n차\n가격 1500\n1000 + 500\n```\n\n두 번째 줄에서는 덧셈이 먼저 계산되고 결과가 출력된다. 세 번째 줄은 같은 기호도 따옴표 안에 있어 그대로 보인다."
+      },
+      {
+        "title": "예제: 입력 문자열과 숫자 변환",
+        "markdown": "변수는 값에 붙인 이름이다. 같은 * 연산도 문자열에는 반복, 정수에는 곱셈을 뜻한다. 입력을 숫자로 바꿔야 하는 지점은 계산을 시작하기 전이다.\n\n예제 읽기: `raw = \"20\"`은 오른쪽 글자 값을 raw라는 이름에 저장한다. `int(raw)`는 문자열을 입력으로 받는 함수 호출이다. 변환 결과를 quantity에 따로 담으므로 raw 자체는 그대로다.\n\n```python\nraw = \"20\"\nprint(raw * 2)\nquantity = int(raw)\nprint(quantity * 2)\nprint(type(quantity).__name__)\n```\n\n**출력**\n\n```text\n2020\n40\nint\n```\n\n첫 줄은 문자 2와 0을 두 번 붙인다. int는 새 정수 값을 만들어 주지 기존 문자열을 바꾸지 않는다."
+      },
+      {
+        "title": "예제: 단가·수량·할인의 연산 순서",
+        "markdown": "`=`의 오른쪽을 계산해서 왼쪽 이름에 담는다. `*`는 곱셈, `//`는 몫을 내림한 값, `%`는 나머지다. `*`가 `+`보다 먼저 계산된다. 괄호를 쓰면 사람이 의도한 묶음도 드러난다.\n\n```python\nprice = 1500\ncups = 3\nprint(\"금액\", price * cups)\nprint(\"두 잔 묶음\", 5 // 2, \"남은 잔\", 5 % 2)\nprint(\"잔마다 할인\", (price - 100) * cups)\n```\n\n**출력**\n\n```text\n금액 4500\n두 잔 묶음 2 남은 잔 1\n잔마다 할인 4200\n```\n\n세 번째 식은 한 잔 가격부터 1,400원으로 낮춘다. 먼저 세 잔 값을 구하고 100원을 빼는 것은 주문 한 번에 할인하는 다른 규칙이다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "print는 모니터에 표시하는 도구다. 가격을 나중에 다시 계산하려면 이름에 저장하는 과정을 다음 글에서 배운다.\n\n선행 0이 의미 있는 코드나 전화번호를 무조건 숫자로 바꾸지 않는다.\n\n0으로 나눌 수 없다. 음수의 //는 0 쪽 절삭이 아니라 작은 정수 쪽으로 내린다."
+      },
+      {
+        "title": "요약",
+        "markdown": "계산할 숫자는 숫자로 유지하고 마지막 표시 단계에서 문자열로 바꾼다. 1500과 \"1500\"이 같은 모양으로 출력돼도 다음 덧셈의 의미는 다르다.\n\n**선행 개념:** 별도의 선행 문서 없음\n\n**관련 문서:** [Python 조건과 반복: 통과 판정, 순번, 누적](/notes/conditions-loops/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [Python 내장 함수](https://docs.python.org/3.13/library/functions.html#print)"
+      }
+    ],
+    "relatedIds": [
+      "conditions-loops"
+    ],
+    "redirects": [
+      {
+        "id": "arithmetic-order",
+        "section": 5
+      },
+      {
+        "id": "names-and-types",
+        "section": 4
+      }
+    ]
+  },
+  {
+    "id": "conditions-loops",
+    "title": "Python 조건과 반복: 통과 판정, 순번, 누적",
+    "summary": "조건식은 한 행을 통과시킬지 결정하고 반복문은 이 판단을 어느 행에 적용할지 정한다. 개수와 합계는 같은 값이 아니다.",
+    "category": "Python",
+    "topic": "값과 제어",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 1,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**분기.** if/elif/else는 위에서 처음 맞는 한 갈래를 선택한다. 독립된 if 두 개는 두 갈래 모두 실행할 수 있다.\n\n**반복.** for는 이터러블에서 값을 하나씩 받는다. enumerate의 start는 표기할 번호를 바꿀 뿐 목록의 인덱스를 바꾸지 않는다.\n\n**불변식.** 매 반복 직후 total은 지금까지 통과한 행의 금액 합이어야 한다. 누적값을 루프 안에서 0으로 되돌리면 마지막 행만 남는다."
+      },
+      {
+        "title": "제어와 내장 함수 선택",
+        "markdown": "| 표현 | 소비하는 입력 | 반환·동작 |\n|---|---|---|\n| `if x and y:` | 왼쪽 조건부터 | 왼쪽이 거짓이면 오른쪽을 평가하지 않음 |\n| `for x in xs:` | 이터러블 | 순서대로 한 항목씩 바인딩 |\n| `len(xs)` / `sum(nums, start=0)` | 길이가 있는 객체 / 숫자 이터러블 | 항목 수 / 누적 합계 |\n| `enumerate(xs, start=1)` | 이터러블 | 순번과 원소의 쌍을 차례대로 제공 |\n| `range(start, stop, step)` | 정수 | stop 미포함. step이 0이면 오류 |\n| `break` / `continue` | 현재 루프 | 루프 종료 / 다음 반복으로 이동 |\n\n`and`와 `or`는 항상 `bool`을 반환하는 함수가 아니다. 실제 피연산자 중 하나를 반환한다. 조건문 안에서는 그 값의 참·거짓을 평가하므로 숫자 0과 빈 리스트를 모두 거짓으로 읽는다. ‘미입력’과 ‘수량 0’이 다르면 `is None`을 명시한다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article conditions-loops`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 경계 수량의 분기",
+        "markdown": "비교식은 True 또는 False다. `and`는 두 조건을 모두 만족하는지 묻는다. `if` 아래로 들여쓴 블록은 참일 때만 실행하고 아니면 `else` 쪽을 실행한다.\n\n```python\nstock = 2\nwanted = 2\nprint(stock == wanted)\nif wanted > 0 and wanted <= stock:\n    print(\"주문 가능\")\nelse:\n    print(\"수량 확인\")\n```\n\n**출력**\n\n```text\nTrue\n주문 가능\n```\n\n`wanted > 0`과 `wanted <= stock`가 둘 다 참이다. 두 출력 중 선택하는 분기와 그 전에 항상 실행되는 첫 print를 구분해 보자."
+      },
+      {
+        "title": "예제: 순번, 항목 수, 수량 합",
+        "markdown": "`for ... in ...:`은 목록에서 하나씩 꺼낸다. `enumerate(..., start=1)`은 순번과 값을 짝으로 주므로 두 변수로 받는다. `len`은 항목 수, `sum`은 숫자들의 합을 구한다.\n\n```python\nquantities = [2, 1, 3]\nfor number, qty in enumerate(quantities, start=1):\n    print(number, \"번:\", qty, \"잔\")\nprint(\"주문\", len(quantities), \"건 / 수량\", sum(quantities), \"잔\")\n```\n\n**출력**\n\n```text\n1 번: 2 잔\n2 번: 1 잔\n3 번: 3 잔\n주문 3 건 / 수량 6 잔\n```\n\n순번은 보여 주기 위한 숫자다. 수량 합에는 1·2·3이라는 순번이 아니라 실제 수량 2·1·3이 들어간다."
+      },
+      {
+        "title": "예제: 조건을 통과한 행의 수와 합",
+        "markdown": "for는 항목을 하나씩 꺼내고 if는 현재 항목에 대해서만 결정을 내린다. 누적값은 루프 바깥에서 한 번 초기화해야 이전 결과가 살아 있다.\n\n예제 읽기: 콜론 다음에 들여쓴 줄은 바로 위 for 또는 if의 범위다. `+= 1`은 기존 값에 1을 더해 같은 이름에 저장한다. 개수와 합계를 루프 밖에서 한 번만 0으로 초기화한 이유를 찾아보자.\n\n```python\nscores = [59, 60, 75]\ntotal = 0\npassed = 0\nfor score in scores:\n    if score >= 60:\n        total += score\n        passed += 1\nprint(passed, total)\n```\n\n**출력**\n\n```text\n2 135\n```\n\n59는 누적 구문으로 들어가지 않는다. 60은 >= 경계에 걸쳐 포함되고 75가 더해져 135다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "경계 포함 여부를 결정하지 않은 채 `<`와 `<=`를 바꿔 쓰면 마지막 한 잔을 잘못 거절한다.\n\n문자열 \"2\"는 숫자 2가 아니다. 합계를 구하기 전 입력형을 확인한다.\n\n표본이 0명일 수 있다. 평균을 구할 때는 합계뿐 아니라 분모를 확인한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "같은 주문 목록에서도 len은 건수, sum은 수량, 조건 안에서 늘린 카운터는 통과 건수다. 어느 질문에 답하려는지 정하고 초기값을 루프 밖에 둔다.\n\n**선행 개념:** [Python 표현식과 값: 출력, 자료형, 산술 연산](/notes/first-print/)\n\n**관련 문서:** [Python 리스트: 인덱스, 슬라이스와 변경](/notes/list-index/) · [Python 딕셔너리: 키 조회, 순회, 갱신과 빈도 집계](/notes/dict-get/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [Python 제어 흐름](https://docs.python.org/3.13/tutorial/controlflow.html)"
+      }
+    ],
+    "relatedIds": [
+      "first-print",
+      "list-index",
+      "dict-get"
+    ],
+    "redirects": [
+      {
+        "id": "builtins-loop",
+        "section": 4
+      },
+      {
+        "id": "compare-branch",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "list-index",
+    "title": "Python 리스트: 인덱스, 슬라이스와 변경",
+    "summary": "리스트는 순서와 중복을 보존하는 가변 시퀀스다. 원소 조회, 일부 복사, 원본 변경은 각각 다른 연산이다.",
+    "category": "Python",
+    "topic": "자료구조",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 2,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**단일 위치.** 인덱스는 0부터 시작한다. 비어 있는 목록에서 [-1]도 IndexError를 낸다.\n\n**구간.** a[start:stop]은 stop을 제외한 새 리스트다. 끝을 넘는 구간은 가능한 곳까지만 복사하며 내부 객체 자체까지 새로 만들지는 않는다.\n\n**변경.** append(x)는 x를 하나의 원소로 붙이고 extend(xs)는 xs의 각 원소를 붙인다. 둘 다 반환값이 아니라 원래 리스트를 바꾸는 메서드다."
+      },
+      {
+        "title": "조회, 추가, 삭제의 차이",
+        "markdown": "| 표현 | 결과 | 원본 변화 |\n|---|---|---|\n| `a[i]` | 원소 하나. 범위 밖이면 IndexError | 없음 |\n| `a[i:j]` | 범위의 얕은 복사 | 없음 |\n| `a.append(x)` | None | x 한 개 추가 |\n| `a.extend(xs)` | None | 여러 원소 추가 |\n| `a.pop(i)` | 제거한 원소 | 지정 위치 삭제, 생략하면 마지막 |\n| `a.remove(x)` | None | 값이 같은 첫 원소 삭제, 없으면 ValueError |\n| `sorted(a)` / `a.sort()` | 새 정렬 리스트 / None | 원본 유지 / 원본 정렬 |\n\n`a = [[]] * 3`은 독립된 세 목록이 아니라 같은 빈 목록을 세 번 가리킨다. 각 행에 별도 변경이 필요하면 `[[] for _ in range(3)]`처럼 생성 과정을 세 번 수행한다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article list-index`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 단건 조회·슬라이스·추가",
+        "markdown": "대괄호 안에 값을 나열하면 리스트다. `orders[i]`는 한 값을, `orders[start:stop]`은 stop 바로 전까지의 새 리스트를 준다. `-1`은 마지막 위치다.\n\n```python\norders = [\"차\", \"빵\", \"물\"]\nprint(orders[0], orders[-1])\nprint(orders[1:3])\norders.append(\"차\")\nprint(len(orders))\n```\n\n**출력**\n\n```text\n차 물\n['빵', '물']\n4\n```\n\n`append`는 맨 뒤에 한 값을 넣는 리스트의 메서드다. `len`은 현재 항목 수를 돌려주는 함수다. 중복이어도 추가된 주문은 별도 한 건이다."
+      },
+      {
+        "title": "심화 예제: 슬라이스와 내부 객체 공유",
+        "markdown": "```python\na = [[\"차\"], [\"물\"]]\nb = a[:]\nb[0].append(\"빵\")\nb.append([\"주스\"])\nprint(len(a), len(b))\nprint(a[0], a[0] is b[0])\n```\n\n**출력**\n\n```text\n2 3\n['차', '빵'] True\n```\n\n바깥쪽 리스트가 별도라 길이는 다르지만 첫 원소가 같은 내부 리스트다. 깊은 복사가 필요한지 판단하려면 어떤 수준에서 값이 바뀌는지부터 정한다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "append의 반환값은 None이다. `orders = orders.append(...)`로 쓰면 리스트 이름을 잃는다."
+      },
+      {
+        "title": "요약",
+        "markdown": "조회할 때는 범위 밖 인덱스를, 복사할 때는 내부 객체의 공유를 확인한다. 새 바깥 리스트라는 사실만으로 깊은 복사가 보장되지는 않는다.\n\n**선행 개념:** [Python 표현식과 값: 출력, 자료형, 산술 연산](/notes/first-print/)\n\n**관련 문서:** [Python 딕셔너리: 키 조회, 순회, 갱신과 빈도 집계](/notes/dict-get/) · [Python 클래스와 인스턴스: 상태의 소유권](/notes/objects-state/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [Python 표준 타입과 연산](https://docs.python.org/3.13/library/stdtypes.html)"
+      }
+    ],
+    "relatedIds": [
+      "first-print",
+      "dict-get",
+      "objects-state"
+    ]
+  },
+  {
+    "id": "dict-get",
+    "title": "Python 딕셔너리: 키 조회, 순회, 갱신과 빈도 집계",
+    "summary": "딕셔너리는 키 하나에 현재 값 하나를 연결한다. 키가 없을 때와 저장된 값이 0 또는 None일 때를 구분해야 조회와 누적이 일관된다.",
+    "category": "Python",
+    "topic": "자료구조",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 3,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**식별자.** 키는 해시할 수 있어야 한다. 리스트는 키가 될 수 없고, 튜플도 내부 원소들이 해시 가능해야 키가 된다. 같은 키에 대입하면 값이 바뀐다.\n\n**순서.** Python 3.7 이상에서는 삽입 순서를 보존한다. 숫자 인덱스 순서나 정렬 순서를 뜻하지 않는다.\n\n**누적.** 읽을 때의 기본값과 실제 삽입은 별개다. 값이 없으면 0을 읽고 1을 더한 뒤 대입해야 사전이 갱신된다."
+      },
+      {
+        "title": "조회·순회·수정 API",
+        "markdown": "| 표현 | 입력과 반환 | 원본에 미치는 영향 |\n|---|---|---|\n| `d[key]` | 키가 있으면 값, 없으면 `KeyError` | 읽기 |\n| `d.get(key, default=None)` | 키가 없을 때만 기본값. 저장된 `None`이나 0은 그대로 | 기본값을 삽입하지 않음 |\n| `key in d` | 키의 존재를 `bool`로 반환. 값의 존재 여부 검사가 아님 | 읽기 |\n| `d.keys()` / `d.values()` | 키 / 값만 순회하는 동적 뷰. 인덱싱용 리스트가 아님 | 이후 원본 변화가 보임 |\n| `d.items()` | `(키, 값)` 쌍의 동적 뷰. `for key, value in d.items():`로 분해 | 읽기 |\n| `d[key] = value` | 새 키면 추가, 기존 키면 덮어쓰기 | 원본 변경 |\n| `d.update(other)` | 매핑 또는 키·값 쌍을 받아 여러 값을 갱신. 반환값은 `None` | 충돌하면 새 값 사용 |\n| `d.setdefault(key, default)` | 현재 값을 반환하고, 키가 없을 때만 기본값 삽입 | 없는 경우 변경 |\n| `d.pop(key[, default])` | 값을 반환하면서 키 제거. 기본값도 키도 없으면 `KeyError` | 있는 경우 변경 |\n\n`{}`는 빈 딕셔너리다. 빈 집합은 `set()`으로 만든다. `dict([(\"차\", 2), (\"차\", 3)])`의 최종 값은 3 하나다. 두 개를 보존해야 하는 이력 자료에 단순 대입을 쓰면 첫 관측이 사라진다."
+      },
+      {
+        "title": "빈도 누적을 한 행씩 추적하기",
+        "markdown": "`counts[subject] = counts.get(subject, 0) + 1`은 오른쪽 **조회 → 덧셈 → 왼쪽에 대입** 순서다. `get` 자체는 값을 바꾸지 않는다.\n\n| 현재 subject | 대입 전 상태 | get 결과 | 더한 뒤 대입한 상태 |\n|---|---|---:|---|\n| 독서 | `{}` | 0 | `{'독서': 1}` |\n| 코딩 | `{'독서': 1}` | 0 | `{'독서': 1, '코딩': 1}` |\n| 독서 | `{'독서': 1, '코딩': 1}` | 1 | `{'독서': 2, '코딩': 1}` |\n\n`counts[subject] += 1`부터 시작하면 첫 등장에서 실패한다. 반대로 매 반복에서 `counts[subject] = 1`만 쓰면 마지막까지 모든 값이 1이다. 누락과 `None`을 구분해야 하면 `key in d`로 먼저 검사하거나 `object()`로 만든 고유 표식을 기본값으로 쓴다.\n\n`view = d.items()`는 스냅샷이 아니다. 기존 값이 바뀌면 같은 뷰에서도 바뀐 값을 본다. 항목을 순회하면서 크기를 바꾸지는 않는다. 키 목록을 고정해 삭제하려면 먼저 `list(d)`를 만들고 그 복사본을 순회한다. `d.copy()` 역시 얕은 복사라 안에 든 가변 리스트는 나눠 쓸 수 있다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article dict-get`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 없는 키와 저장된 0 구분",
+        "markdown": "`{키: 값}`에서 왼쪽 이름은 검색용이고 오른쪽은 결과다. 대괄호는 반드시 있는 키일 때 쓴다. `get(키, 기본값)`은 없는 키에만 기본값을 반환한다.\n\n```python\nprices = {\"차\": 1500, \"물\": 0}\nprint(prices[\"차\"])\nprint(prices.get(\"물\", \"미등록\"))\nprint(prices.get(\"주스\", \"미등록\"))\n```\n\n**출력**\n\n```text\n1500\n0\n미등록\n```\n\n물의 값은 0이지만 키가 실제로 있어 기본값으로 바뀌지 않았다. 세 번째 줄에서만 기본값이 쓰였다."
+      },
+      {
+        "title": "예제: 주문 순서, 종류 수와 메뉴별 빈도",
+        "markdown": "리스트는 순서와 반복을 보존한다. 집합은 중복을 지우고 딕셔너리는 키 하나에 값을 하나 연결한다. get의 기본값으로 처음 등장한 메뉴의 기존 건수를 0으로 볼 수 있다.\n\n```python\norders = [\"차\", \"빵\", \"차\"]\ncounts = {}\nfor menu in orders:\n    counts[menu] = counts.get(menu, 0) + 1\nprint(orders[0], len(set(orders)))\nprint(counts)\n```\n\n**출력**\n\n```text\n차 2\n{'차': 2, '빵': 1}\n```\n\n차가 두 번 나왔으므로 세 주문 중 메뉴 종류는 두 개다. 딕셔너리에서 차의 값만 두 번 갱신됐다."
+      },
+      {
+        "title": "심화 예제: 빈도 누적과 동적 뷰",
+        "markdown": "```python\nsubjects = [\"독서\", \"코딩\", \"독서\"]\ncounts = {}\nkeys = counts.keys()\nfor subject in subjects:\n    counts[subject] = counts.get(subject, 0) + 1\nprint(list(keys))\nprint(list(counts.values()))\nprint(list(counts.items()))\nprint(counts.pop(\"코딩\"), list(keys))\n```\n\n**출력**\n\n```text\n['독서', '코딩']\n[2, 1]\n[('독서', 2), ('코딩', 1)]\n1 ['독서']\n```\n\n처음 만든 keys는 비어 있었지만 별도 복사본이 아니다. 마지막 pop 이후 같은 keys에서 ‘코딩’이 사라진다. list는 각 출력 순간의 뷰를 값으로 고정한다."
+      },
+      {
+        "title": "심화 예제: get과 setdefault의 쓰기 차이",
+        "markdown": "```python\nd = {\"물\": 0, \"비고\": None}\nprint(d.get(\"물\", 10), d.get(\"비고\", 10))\nprint(d.get(\"차\", 10), \"차\" in d)\nprint(d.setdefault(\"차\", 10), \"차\" in d)\nprint(d.update({\"차\": 12}), d[\"차\"])\n```\n\n**출력**\n\n```text\n0 None\n10 False\n10 True\nNone 12\n```\n\n같은 10이 출력돼도 get 뒤에는 ‘차’가 없고 setdefault 뒤에는 있다. update의 결과를 d에 다시 대입하면 딕셔너리 대신 None만 남는다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "`if prices.get(name)`처럼 참/거짓만 검사하면 0과 없음이 섞인다. 키가 있는지 묻고 싶으면 `name in prices`를 쓴다.\n\n집합은 주문 순서를 기록하는 자료구조가 아니다. 집합의 출력 순서를 테스트에 쓰지 않는다."
+      },
+      {
+        "title": "요약",
+        "markdown": "키가 꼭 있으면 대괄호, 누락이 허용되면 get, 존재 자체가 궁금하면 in을 쓴다. 빈도표에서는 get으로 읽은 숫자에 1을 더한 뒤 같은 키에 다시 써야 한다.\n\n**선행 개념:** [Python 리스트: 인덱스, 슬라이스와 변경](/notes/list-index/) · [Python 조건과 반복: 통과 판정, 순번, 누적](/notes/conditions-loops/)\n\n**관련 문서:** [Python 문자열 파싱: 분리·변환·오류 경계](/notes/text-methods/) · [외부 데이터 계약: JSON 단건·목록과 CSV 열 순서 정규화](/notes/api-shape/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [Python dict와 동적 뷰](https://docs.python.org/3.13/library/stdtypes.html#mapping-types-dict)\n- [Python 자료구조 튜토리얼](https://docs.python.org/3.13/tutorial/datastructures.html#dictionaries)"
+      }
+    ],
+    "relatedIds": [
+      "list-index",
+      "conditions-loops",
+      "text-methods",
+      "api-shape"
+    ],
+    "redirects": [
+      {
+        "id": "collection-keys",
+        "section": 5
+      }
+    ]
+  },
+  {
+    "id": "functions-return",
+    "title": "Python 함수: 호출 규약, 기본 인자와 반환값",
+    "summary": "함수 정의는 동작을 이름에 연결하고, 호출은 전달된 값을 매개변수에 바인딩한 뒤 결과를 돌려준다. 출력은 반환을 대신하지 않는다.",
+    "category": "Python",
+    "topic": "함수와 상태",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 4,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**입력 계약.** 위치 인자는 나열 순서에 따라, 키워드 인자는 이름에 따라 연결된다. 하나의 매개변수에 두 번 값을 주거나 필수 인자를 빠뜨리면 TypeError다.\n\n**기본값.** 정의되는 시점에 한 번 평가된다. 빈 목록을 기본값으로 두면 다른 호출과 공유되므로 호출별 목록은 None을 받은 뒤 만든다.\n\n**종료.** return은 즉시 현재 함수를 끝낸다. return이 없거나 값 없이 끝내면 None이다. 계산과 출력을 분리하면 반환값을 다른 계산이나 테스트에 재사용할 수 있다."
+      },
+      {
+        "title": "호출을 해석하는 순서",
+        "markdown": "1. 호출식에서 인자 표현식을 계산한다. `subtotal(1000, 1 + 2)`에서는 수량 3을 얻는다.\n2. 인자를 정의의 매개변수에 연결한다. 기본값은 생략된 자리에만 쓴다. `0`을 넘긴 것을 생략으로 간주하지 않는다.\n3. 함수 본문을 실행한다. `return`을 만나면 그 자리에서 호출자에게 돌려준다.\n4. 호출자는 반환된 값을 저장·비교·합산하거나 무시할 수 있다. `print`가 한 일은 이 경로와 무관한 출력이라는 부수 효과다.\n\n`*args`는 남은 위치 인자를 튜플로 받고 `**kwargs`는 남은 키워드 인자를 딕셔너리로 받는다. 처음부터 모든 입력을 여기에 넣으면 어떤 인자가 필요한지 보이지 않으므로, 계약이 뚜렷할 때는 이름 있는 매개변수를 우선한다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article functions-return`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 위치·키워드·기본 인자의 연결",
+        "markdown": "`def`는 이름 붙은 계산 규칙을 정의한다. `price`, `qty`는 입력의 자리 이름인 매개변수다. 호출할 때 넣는 1500과 3이 인자다. `qty=1`은 생략한 입력에 쓸 기본값이다.\n\n```python\ndef subtotal(price, qty=1):\n    return price * qty\n\nprint(subtotal(1500))\nprint(subtotal(1500, 3))\nprint(subtotal(qty=2, price=1000))\n```\n\n**출력**\n\n```text\n1500\n4500\n2000\n```\n\n첫 호출에서 qty는 1이다. 두 번째는 위치에 따라 값이 들어간다. 마지막은 이름을 적어 순서와 상관없이 같은 계산 규칙을 쓴다."
+      },
+      {
+        "title": "예제: 표시와 반환값의 차이",
+        "markdown": "함수는 입력을 받아 결과를 호출자에게 돌려준다. print는 화면에 기록할 뿐, 다른 계산이 쓸 결과를 만들지 않는다. 계산과 출력을 나누면 작은 입력으로 다시 시험할 수 있다.\n\n```python\ndef final_price(price, coupon):\n    return max(0, price - coupon)\n\na = final_price(5000, 1200)\nb = final_price(3000, 4000)\nprint(a, b)\nprint(a + b)\n```\n\n**출력**\n\n```text\n3800 0\n3800\n```\n\n쿠폰이 가격보다 커도 max가 0 아래로 떨어지지 않게 한다. 반환값 두 개를 호출자가 별도로 더했다."
+      },
+      {
+        "title": "심화 예제: 호출 간 상태를 공유하지 않는 기본값",
+        "markdown": "```python\ndef add_item(item, basket=None):\n    if basket is None:\n        basket = []\n    basket.append(item)\n    return basket\n\nprint(add_item(\"차\"), add_item(\"빵\"))\nmine = []\nprint(add_item(\"물\", mine) is mine, mine)\n```\n\n**출력**\n\n```text\n['차'] ['빵']\nTrue ['물']\n```\n\n기본 호출 두 번에는 서로 다른 목록이 만들어졌다. 호출자가 빈 리스트를 명시하면 그 객체는 그대로 사용한다. 그래서 if not basket이 아니라 is None을 쓴다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "함수를 정의했다고 계산이 실행되는 것은 아니다. 괄호를 붙여 호출해야 함수 본문이 실행된다.\n\n음수 가격 같은 잘못된 입력을 어떻게 거절할지는 이 계산 규칙과 별도다."
+      },
+      {
+        "title": "요약",
+        "markdown": "반환해야 하는 값은 return으로 돌려주고 메시지 출력은 호출자에게 맡기면 같은 계산을 화면·테스트에서 재사용할 수 있다.\n\n**선행 개념:** [Python 표현식과 값: 출력, 자료형, 산술 연산](/notes/first-print/) · [Python 조건과 반복: 통과 판정, 순번, 누적](/notes/conditions-loops/)\n\n**관련 문서:** [Python 클래스와 인스턴스: 상태의 소유권](/notes/objects-state/) · [Python 문자열 파싱: 분리·변환·오류 경계](/notes/text-methods/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [Python 함수 정의와 호출](https://docs.python.org/3.13/tutorial/controlflow.html#defining-functions)"
+      }
+    ],
+    "relatedIds": [
+      "first-print",
+      "conditions-loops",
+      "objects-state",
+      "text-methods"
+    ],
+    "redirects": [
+      {
+        "id": "function-arguments",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "objects-state",
+    "title": "Python 클래스와 인스턴스: 상태의 소유권",
+    "summary": "클래스가 같아도 인스턴스마다 상태를 분리할 수 있다. 목록을 언제 어디에 만들어 저장했는지가 공유 여부를 결정한다.",
+    "category": "Python",
+    "topic": "함수와 상태",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 5,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**생성.** 인스턴스 메서드에서 self는 호출된 객체를 가리킨다. __init__은 이미 만들어진 객체의 초기 상태를 설정한다.\n\n**탐색.** 인스턴스에 속성이 없으면 클래스 속성을 찾는다. 클래스 몸체의 리스트를 변경하면 여러 객체가 같은 리스트를 보게 된다.\n\n**복사.** 새 인스턴스가 같은 외부 리스트를 인자로 받아 그대로 보관해도 공유된다. 컨테이너를 복사할지 참조를 공유할지 호출 계약으로 정한다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article objects-state`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 장바구니 사이 상태 분리",
+        "markdown": "클래스는 동작의 틀이고 인스턴스는 각자의 상태를 가진다. __init__에서 self.items를 만들면 객체를 만들 때마다 별도의 리스트가 생긴다.\n\n```python\nclass Basket:\n    def __init__(self):\n        self.items = []\n    def add(self, name):\n        self.items.append(name)\n\nmine, other = Basket(), Basket()\nmine.add(\"빵\")\nprint(mine.items)\nprint(other.items)\n```\n\n**출력**\n\n```text\n['빵']\n[]\n```\n\nadd가 실행된 객체 mine의 리스트만 변한다. 동일한 설계도라도 두 인스턴스의 상태가 연결된 것은 아니다."
+      },
+      {
+        "title": "심화 예제: 바인딩 복사와 인스턴스 분리",
+        "markdown": "```python\nclass Cart:\n    def __init__(self):\n        self.items = []\n\na = Cart()\nb = a\nc = Cart()\nb.items.append(\"차\")\nprint(a.items, c.items, a is b, a is c)\n```\n\n**출력**\n\n```text\n['차'] [] True False\n```\n\nb에 a를 대입한다고 새 객체가 생기지 않는다. 독립 인스턴스 c의 초기화에서만 새 목록이 생성됐다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "가변 자료를 객체 사이에 의도적으로 공유할 때와 실수로 공유할 때를 구분한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "객체의 독립성이 필요하면 생성 시점마다 가변 필드를 따로 만든다. 객체를 다른 이름에 대입하는 것과 독립 복사를 구분한다.\n\n**선행 개념:** [Python 함수: 호출 규약, 기본 인자와 반환값](/notes/functions-return/) · [Python 리스트: 인덱스, 슬라이스와 변경](/notes/list-index/)\n\n**관련 문서:** [비교 상태 설계: 선택 ID와 최신 상세 데이터 분리](/notes/comparison-ids/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [Python 클래스와 인스턴스 변수](https://docs.python.org/3.13/tutorial/classes.html#class-and-instance-variables)"
+      }
+    ],
+    "relatedIds": [
+      "functions-return",
+      "list-index",
+      "comparison-ids"
+    ]
+  },
+  {
+    "id": "text-methods",
+    "title": "Python 문자열 파싱: 분리·변환·오류 경계",
+    "summary": "텍스트를 분리하고 공백을 제거한 뒤 예상 타입으로 바꿔야 비로소 검증 가능한 주문이 된다. 잘못된 줄과 값이 0인 줄은 다른 입력이다.",
+    "category": "Python",
+    "topic": "문자열과 입출력",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 6,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**순서.** split은 문자열 목록을 반환하고 strip은 각 필드 양 끝의 문자를 제거한다. 원문은 제자리에서 수정되지 않는다.\n\n**변환.** int는 정수로 해석할 수 없는 문자열에 ValueError를 낸다. 필드 수가 다를 때의 언패킹 오류와 값 자체의 오류를 따로 설명해야 원인을 찾을 수 있다.\n\n**형식 경계.** 쉼표가 값 안에 들어가거나 따옴표 이스케이프가 허용되는 파일은 단순 split으로 읽지 않는다. 형식에 맞는 CSV 파서를 사용한다."
+      },
+      {
+        "title": "문자열 연산 표",
+        "markdown": "| 표현 | 생성하는 값 | 경계 |\n|---|---|---|\n| `s.strip()` | 양 끝 공백을 제거한 문자열 | 중간 공백은 유지 |\n| `s.split(\",\")` | 쉼표로 나눈 리스트 | 연속 쉼표는 빈 필드 생성 |\n| `s.split()` | 공백 단위 단어 목록 | 연속 공백은 하나의 경계로 취급 |\n| `sep.join(parts)` | 구분자를 사이에 넣은 문자열 | 원소가 숫자라면 먼저 문자열로 변환 |\n| `s.startswith(prefix)` | 조건의 bool | s 자체는 바뀌지 않음 |\n| `int(field)` | 정수 | 형식 오류와 음수 등 업무 범위 위반을 따로 검사 |\n\n문자열은 변경 불가능하다. `raw.strip()`만 쓰면 반환값을 버린다. 파싱은 원문, 정규화한 필드, 검증된 도메인 값을 구분해 보관할수록 어떤 경계에서 오류가 났는지 확인하기 쉽다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article text-methods`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 한 줄의 공백 정리와 필드 분리",
+        "markdown": "`split(\",\")`은 쉼표를 경계로 여러 문자열을 나눈다. `strip()`은 현재 문자열 양 끝의 공백을 뺀 새 문자열을 준다. 수량은 마지막에만 int로 바꿔 계산한다.\n\n```python\nraw = \" 차 , 2 \"\nmenu, count = raw.split(\",\")\nprint(menu.strip())\nprint(int(count.strip()) + 1)\nprint(raw.startswith(\" \"))\n```\n\n**출력**\n\n```text\n차\n3\nTrue\n```\n\nsplit의 결과가 두 개라 두 변수로 나눠 받았다. 마지막 줄이 True인 것은 strip이 달라진 문자열을 돌려줄 뿐 raw 자체를 바꾸지 않았기 때문이다."
+      },
+      {
+        "title": "예제: 누락·형식 오류·범위 오류 구분",
+        "markdown": "값이 비었는지는 먼저 검사하고, 문자가 숫자로 변환되지 않는 경우만 ValueError로 받는다. 정상적인 수량 0이 오류처럼 사라져서는 안 된다.\n\n```python\ndef quantity(text):\n    if not text.strip():\n        return \"미입력\"\n    try:\n        n = int(text)\n    except ValueError:\n        return \"숫자 필요\"\n    return n if n >= 0 else \"범위 오류\"\n\nfor item in (\"\", \"둘\", \"0\", \"-1\"):\n    print(quantity(item))\n```\n\n**출력**\n\n```text\n미입력\n숫자 필요\n0\n범위 오류\n```\n\n형식 검사를 통과한 0은 정상적인 정수다. 음수는 변환에는 성공했지만 수량 규칙을 위반했다."
+      },
+      {
+        "title": "예제: 여러 주문에서 영수증 계산",
+        "markdown": "메뉴를 가격으로 연결하는 딕셔너리를 만든다. 함수 하나는 주문 한 줄을 읽고, 반복문은 그 결과를 누적한다. 0원이 제외되지 않도록 키의 존재를 먼저 확인한다.\n\n```python\nprices = {\"차\": 1500, \"물\": 0}\n\ndef read_order(line):\n    menu, count = line.split(\",\")\n    return menu.strip(), int(count.strip())\n\ntotal = 0\nfor line in [\"차, 2\", \"물, 1\", \"꿀, 3\"]:\n    name, qty = read_order(line)\n    if name not in prices:\n        print(\"미등록:\", name)\n        continue\n    amount = prices[name] * qty\n    total += amount\n    print(name, amount)\nprint(\"합계\", total)\n```\n\n**출력**\n\n```text\n차 3000\n물 0\n미등록: 꿀\n합계 3000\n```\n\n함수는 이름과 정수 수량을 짝으로 반환한다. `continue`는 현재 행만 끝내고 다음 행으로 넘어간다. 물은 무료여도 등록된 메뉴라 영수증 한 줄이 된다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "strip은 양 끝 공백만 제거한다. 메뉴 이름 중간의 공백까지 지우면 다른 이름을 같게 만들 수도 있다.\n\n모든 예외를 한꺼번에 잡으면 코드 자체의 버그까지 잘못된 입력으로 보일 수 있다.\n\n입력이 정상적인 양의 정수이고 쉼표가 한 개라는 가정이다. 잘못된 수량은 예외 처리, 실제 CSV는 다음 글의 CSV 파서가 담당한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "파싱은 문자열 분리, 정규화, 타입 변환, 업무 검증 순서로 실패 원인을 좁히는 과정이다. 누락·형식 오류를 0에 합치지 않는다.\n\n**선행 개념:** [Python 함수: 호출 규약, 기본 인자와 반환값](/notes/functions-return/) · [Python 딕셔너리: 키 조회, 순회, 갱신과 빈도 집계](/notes/dict-get/)\n\n**관련 문서:** [외부 데이터 계약: JSON 단건·목록과 CSV 열 순서 정규화](/notes/api-shape/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [Python 표준 타입과 연산](https://docs.python.org/3.13/library/stdtypes.html)"
+      }
+    ],
+    "relatedIds": [
+      "functions-return",
+      "dict-get",
+      "api-shape"
+    ],
+    "redirects": [
+      {
+        "id": "exceptions-input",
+        "section": 4
+      },
+      {
+        "id": "first-receipt",
+        "section": 5
+      }
+    ]
+  },
+  {
+    "id": "html-elements",
+    "title": "HTML 문서와 폼: 의미 있는 요소, 속성, 제출할 값",
+    "summary": "HTML은 구조와 입력의 의미를 표현한다. 화면에 보이는 문구, 요소의 식별자, 서버에 전달되는 필드 이름은 서로 다른 계약이다.",
+    "category": "HTML·CSS",
+    "topic": "문서와 입력",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 7,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**요소.** title은 문서 제목, h1은 본문의 최상위 제목이다. button 자체가 동작을 수행하는 것은 아니며 타입과 폼 문맥에 따라 기본 동작이 정해진다.\n\n**이름.** id는 요소 식별자, name은 폼 필드 이름이다. 사용자가 보는 label 문구를 바꾸더라도 서버 계약을 유지할 수 있다.\n\n**전달.** 같은 이름을 여러 번 제출할 수 있다. 복수 선택의 값을 하나만 읽으면 나머지가 사라지므로 get과 getAll의 차이를 확인한다.\n\n**예제 환경:** Python 3.12~3.13 + Beautiful Soup / Node.js 18 이상 / HTML 예제는 별도 파일로 브라우저에서 열기. `study-lab`에서 `python verify.py --article html-elements`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 문서 제목·버튼 텍스트·식별자",
+        "markdown": "시작 태그와 끝 태그 사이에 읽을 글자를 둔다. `<button id=\"order\">차 담기</button>`에서 button은 요소 종류, id는 식별용 속성, 차 담기는 사용자에게 보이는 글자다.\n\n```python\nfrom bs4 import BeautifulSoup\npage = BeautifulSoup('<h1>오늘의 메뉴</h1><button id=\"order\">차 담기</button>', \"html.parser\")\nbutton = page.find(\"button\")\nprint(page.h1.get_text())\nprint(button[\"id\"], button.get_text())\n```\n\n**출력**\n\n```text\n오늘의 메뉴\norder 차 담기\n```\n\n브라우저에는 제목과 버튼이 보이고 id=\"order\"라는 문구는 따로 보이지 않는다. 아래 Python 확인 코드는 HTML 트리에서 실제 속성과 글자를 따로 읽는다. 클릭했을 때 주문하는 동작은 아직 없다."
+      },
+      {
+        "title": "예제: GET 폼 필드의 직렬화",
+        "markdown": "제출되는 데이터의 핵심은 컨트롤의 name과 현재 값이다. 여기서는 성공적으로 제출될 짝이 이미 정해졌다고 두고, 브라우저와 Node가 함께 지원하는 URLSearchParams로 GET 쿼리로 만드는 단계를 실행한다.\n\n```javascript\nconst entries = [[\"q\",\"빵 집\"],[\"tag\",\"조용\"],[\"tag\",\"좌석\"]];\nconst query = new URLSearchParams(entries);\nconst read = new URLSearchParams(query.toString());\nconsole.log(read.get(\"q\"));\nconsole.log(read.getAll(\"tag\").join(\" / \"));\n```\n\n**출력**\n\n```text\n빵 집\n조용 / 좌석\n```\n\nURL 인코딩을 거쳐도 공백이 복원된다. 같은 이름이 여러 번 있으면 getAll로 모두 읽어야 한다."
+      },
+      {
+        "title": "심화 예제: 같은 필드 이름의 복수 값 읽기",
+        "markdown": "```javascript\nconst form = new URLSearchParams();\nform.append(\"tag\", \"차\");\nform.append(\"tag\", \"빵\");\nconsole.log(form.get(\"tag\"));\nconsole.log(form.getAll(\"tag\").join(\", \"));\nform.set(\"tag\", \"물\");\nconsole.log(form.getAll(\"tag\").join(\", \"));\n```\n\n**출력**\n\n```text\n차\n차, 빵\n물\n```\n\nappend는 기존 값을 유지하고 set은 같은 이름의 값을 하나로 교체한다. 이름이 하나라고 값도 하나인 것은 아니다."
+      },
+      {
+        "title": "브라우저 예제: 문서 제목·버튼 텍스트·식별자",
+        "markdown": "아래를 `menu.html`로 저장하고 브라우저로 연다.\n\n```html\n<!doctype html>\n<html lang=\"ko\">\n<head><meta charset=\"utf-8\"><title>메뉴</title></head>\n<body>\n  <h1>오늘의 메뉴</h1>\n  <button id=\"order\" type=\"button\">차 담기</button>\n</body>\n</html>\n```\n\nhead의 title은 탭 이름이고 body의 h1은 페이지 제목이다. 버튼 태그를 읽는 것과 클릭할 때 할 일을 지정하는 것은 별도 단계다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "새 탭이나 서버는 필요 없다. 아래 파서 실습은 모양·접근성을 자동 검사하는 테스트가 아니다.\n\n실제 브라우저 폼에서 name 없는 입력·비활성 입력·선택하지 않은 체크박스는 보통 제출 목록에 들어가지 않는다. 이 실습은 브라우저 제출이나 화면을 시험하지 않는다."
+      },
+      {
+        "title": "요약",
+        "markdown": "버튼 문구, id, name은 각각 독자·문서·서버를 위한 이름이다. 화면 텍스트를 바꾼 뒤에도 제출될 필드와 값이 유지되는지 별도로 본다.\n\n**선행 개념:** 별도의 선행 문서 없음\n\n**관련 문서:** [CSS 선택자와 선언: 클래스, 자손, 직접 자식](/notes/css-rule/) · [DOM 이벤트: 버튼 클릭, 등록 시점과 실행](/notes/dom-click/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [HTML 표준: 폼](https://html.spec.whatwg.org/multipage/forms.html)"
+      }
+    ],
+    "relatedIds": [
+      "css-rule",
+      "dom-click"
+    ],
+    "redirects": [
+      {
+        "id": "html-form",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "css-rule",
+    "title": "CSS 선택자와 선언: 클래스, 자손, 직접 자식",
+    "summary": "선택자는 규칙이 적용될 요소 집합을, 선언은 그 요소의 어느 속성을 어떤 값으로 설정할지 표현한다.",
+    "category": "HTML·CSS",
+    "topic": "스타일 규칙",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 8,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**모양.** 선택자와 선언을 분리하면 같은 클래스 여러 곳에 규칙이 적용된다. 선택됐는지와 최종 스타일이 무엇인지는 다른 질문이다.\n\n**관계.** A B는 모든 깊이의 후손 B, A > B는 바로 아래의 자식 B만 선택한다. 중간 컨테이너를 추가하면 후자만 달라질 수 있다.\n\n**검증.** HTML 파서는 대상 요소를 찾을 수 있지만 스타일 우선순위와 브라우저의 최종 렌더링을 계산하지 않는다. 실제 결과는 개발자 도구의 계산된 스타일에서 본다.\n\n**예제 환경:** Python 3.12~3.13 + Beautiful Soup / HTML 예제는 별도 파일로 브라우저에서 열기. `study-lab`에서 `python verify.py --article css-rule`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 클래스 선택자의 대상",
+        "markdown": "`.sold`는 class가 sold인 요소를 고르는 선택자다. 중괄호 안 `font-weight: 700`은 글자 굵기라는 속성에 줄 값이다. 브라우저 예제의 페이지에서는 ‘물’만 굵어진다.\n\n```python\nfrom bs4 import BeautifulSoup\ndoc = BeautifulSoup('<button>차</button><button class=\"sold\">물</button>', \"html.parser\")\nprint([x.get_text() for x in doc.select(\"button\")])\nprint([x.get_text() for x in doc.select(\".sold\")])\n```\n\n**출력**\n\n```text\n['차', '물']\n['물']\n```\n\n첫 선택자는 버튼 둘을, 두 번째는 sold가 붙은 버튼 하나만 고른다. 파서 실습은 선택 대상을 검사한다. 브라우저 레이아웃에서는 두 글자의 굵기를 직접 비교한다."
+      },
+      {
+        "title": "예제: 후손과 직접 자식의 차이",
+        "markdown": "공백 선택자는 깊이에 관계없이 아래 요소를 찾지만 >는 바로 아래 자식만 고른다. 실제 브라우저 스타일 적용 전, 작은 HTML 트리에서 선택되는 요소를 파서로 확인해 보자.\n\n```python\nfrom bs4 import BeautifulSoup\nhtml = '<div class=\"menu\"><button>A</button><div><button>B</button></div></div>'\ndoc = BeautifulSoup(html, \"html.parser\")\nfor selector in (\".menu button\", \".menu > button\"):\n    print(selector, [b.text for b in doc.select(selector)])\n```\n\n**출력**\n\n```text\n.menu button ['A', 'B']\n.menu > button ['A']\n```\n\nB는 menu의 후손이지만 직접 자식이 아니다. 선택 결과가 다르므로 같은 색 선언을 붙여도 적용 대상이 달라진다."
+      },
+      {
+        "title": "브라우저 예제: 클래스 선택자의 대상",
+        "markdown": "아래를 `menu.html`로 저장하고 브라우저로 연다.\n\n```html\n<!doctype html>\n<html lang=\"ko\"><meta charset=\"utf-8\"><title>메뉴</title>\n<style>button { font-weight: 400; } .sold { font-weight: 700; }</style>\n<button>차</button><button class=\"sold\">물</button></html>\n```"
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "굵게 표현하는 것과 주문 불가 상태는 별개다. 실제 품절은 글자로 안내하고 필요하면 disabled도 설정한다.\n\nCSS 선택 대상만 확인한다. 브라우저의 레이아웃·우선순위·실제 색상 렌더링까지 검증한 것은 아니다."
+      },
+      {
+        "title": "요약",
+        "markdown": "요소가 선택되는지는 트리 구조와 선택자에 달려 있고, 그 요소가 어떻게 보이는지는 적용 가능한 선언들의 결과다. 선택 개수와 최종 스타일을 구분해 검사한다.\n\n**선행 개념:** [HTML 문서와 폼: 의미 있는 요소, 속성, 제출할 값](/notes/html-elements/)\n\n**관련 문서:** [정적 HTML 수집: 파서, 선택자와 누락 처리](/notes/static-html/) · [DOM 이벤트: 버튼 클릭, 등록 시점과 실행](/notes/dom-click/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [MDN CSS 결합자](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_selectors/Selectors_and_combinators)"
+      }
+    ],
+    "relatedIds": [
+      "html-elements",
+      "static-html",
+      "dom-click"
+    ],
+    "redirects": [
+      {
+        "id": "css-descendants",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "js-first-values",
+    "title": "JavaScript 값과 조건: 선언, 비교, 기본값",
+    "summary": "값을 담을 이름, 같은지를 묻는 조건, 비어 있을 때 쓸 기본값을 분리하면 문자열 숫자나 수량 0이 뜻하지 않게 바뀌는 일을 피할 수 있다.",
+    "category": "JavaScript",
+    "topic": "값과 함수",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 9,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**바인딩.** const는 재대입을 금지하지만 객체 내부 변경까지 막지 않는다. let은 재대입되는 값에 쓴다.\n\n**비교.** 엄격한 동등 비교는 자료형을 자동 변환하지 않는다. +는 문자열이 포함되면 결합이 될 수 있으므로 ‘1 더하기’ 전에 입력 타입을 확정한다.\n\n**기본값.** ||는 0, 빈 문자열, false까지 대체하지만 ??는 null과 undefined만 대체한다. 업무에서 정말 비어 있다고 보는 범위를 먼저 정한다.\n\n**예제 환경:** Node.js 18 이상. `study-lab`에서 `python verify.py --article js-first-values`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 재대입과 숫자·문자열 연산",
+        "markdown": "`const`로 선언한 이름에는 다른 값을 재대입할 수 없다. `let`은 재대입할 수 있다. `console.log(...)` 안의 계산 결과는 웹 화면이 아니라 콘솔에 표시된다.\n\n```javascript\nconst price = 1500;\nlet qty = 1;\nqty = qty + 1;\nconsole.log(\"수량\", qty);\nconsole.log(\"금액\", price * qty);\nconsole.log(\"문자열\", \"1\" + 1);\n```\n\n**출력**\n\n```text\n수량 2\n금액 3000\n문자열 11\n```\n\n`qty = qty + 1`은 방정식이 아니다. 오른쪽의 기존 값으로 계산한 다음 왼쪽에 새 값을 저장한다. 마지막 줄에는 문자열이 있어 +가 연결이 된다."
+      },
+      {
+        "title": "예제: 엄격 비교와 분기",
+        "markdown": "`===`는 값을 비교할 때 서로 다른 자료형을 자동으로 맞춰 주지 않는다. `if (...) { ... } else { ... }`는 비교가 참인지에 따라 한쪽 블록만 실행한다.\n\n```javascript\nconst stock = 2;\nconst wanted = 2;\nconsole.log(\"0\" === 0);\nif (wanted > 0 && wanted <= stock) {\n  console.log(\"담기\");\n} else {\n  console.log(\"수량 확인\");\n}\n```\n\n**출력**\n\n```text\nfalse\n담기\n```\n\n문자열과 숫자는 자료형이 달라 false다. &&의 양쪽 조건이 참이고 수량이 재고와 같아도 허용해서 담기가 출력된다."
+      },
+      {
+        "title": "예제: 0·빈 값과 기본값 연산자",
+        "markdown": "||는 왼쪽이 falsy이면 오른쪽을 사용한다. ??는 왼쪽이 null 또는 undefined일 때만 기본값을 사용한다.\n\n```javascript\nfor (const v of [0, null, 3]) {\n  console.log(String(v), v || 10, v ?? 10);\n}\n```\n\n**출력**\n\n```text\n0 10 0\nnull 10 10\n3 3 3\n```\n\n0은 falsy여서 ||에서는 10이 되지만 ??에서는 원래 0이다. null일 때는 둘 다 기본값을 준다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "const로 객체를 선언해도 내부 값까지 모두 동결되지는 않는다. 여기서 고정되는 것은 이름과 값의 연결이다.\n\n조건 안에 =를 쓰면 저장이 될 수 있다. 비교 의도라면 ===인지 확인한다.\n\n논리식의 참·거짓 판정과 데이터가 비어 있는지의 판정을 혼동하지 않는다."
+      },
+      {
+        "title": "요약",
+        "markdown": "0과 빈 문자열도 정상 입력일 수 있다. 동등 비교와 기본값 연산자를 고를 때는 자동 변환보다 실제 입력 계약을 먼저 정한다.\n\n**선행 개념:** 별도의 선행 문서 없음\n\n**관련 문서:** [JavaScript 배열 변환: 객체, 함수, 콜백, map과 filter](/notes/js-array/) · [DOM 이벤트: 버튼 클릭, 등록 시점과 실행](/notes/dom-click/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [MDN JavaScript 언어 가이드](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide)"
+      }
+    ],
+    "relatedIds": [
+      "js-array",
+      "dom-click"
+    ],
+    "redirects": [
+      {
+        "id": "js-conditions",
+        "section": 3
+      },
+      {
+        "id": "js-nullish",
+        "section": 4
+      }
+    ]
+  },
+  {
+    "id": "js-array",
+    "title": "JavaScript 배열 변환: 객체, 함수, 콜백, map과 filter",
+    "summary": "객체 배열의 각 항목에서 무엇을 남기고 무엇을 바꿀지 콜백으로 분리한다. 함수의 호출 결과와 나중에 호출할 함수 자체는 다른 값이다.",
+    "category": "JavaScript",
+    "topic": "값과 함수",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 10,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**단건과 목록.** 객체는 필드를, 배열은 요소의 순서를 보존한다. 첫 행이 없을 수 있다면 [0].name으로 바로 접근하지 않는다.\n\n**함수 전달.** map(label)은 함수를 건네고 map(label())은 지금 호출한 결과를 건넨다. 화살표 함수에 중괄호를 쓰면 명시적 return이 필요하다.\n\n**반환.** filter의 콜백은 유지 여부를, map의 콜백은 새 원소를 만든다. 두 메서드는 새 배열을 반환하지만 객체 원소까지 깊이 복사하지 않는다."
+      },
+      {
+        "title": "배열 메서드의 매개변수와 결과",
+        "markdown": "| 메서드 | 콜백이 반환할 값 | 메서드의 결과 |\n|---|---|---|\n| `map(fn)` | 변환된 한 원소 | 원소 수가 같은 새 배열(일반적인 조밀한 배열 기준) |\n| `filter(fn)` | 유지 여부 | 통과한 원소만 담은 새 배열 |\n| `find(fn)` | 일치 여부 | 처음 일치한 원소, 없으면 undefined |\n| `some(fn)` / `every(fn)` | 조건의 참·거짓 | 일부 / 전부 일치 여부 |\n| `reduce(fn, initial)` | 다음 누적값 | 마지막 누적값. 빈 입력까지 허용하면 초기값을 명시 |\n| `forEach(fn)` | 사용하지 않음 | undefined. 새 배열을 만드는 용도가 아님 |\n\n보통 콜백에는 원소, 인덱스, 원본 배열이 전달된다. 인자를 하나만 쓰려면 `items.map(item => item.name)`처럼 필요한 인자만 명시한다. 함수가 반환해야 할 것을 console.log로 출력만 하면 map 결과에는 undefined가 들어간다.\n\n**예제 환경:** Node.js 18 이상. `study-lab`에서 `python verify.py --article js-array`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 객체 배열의 필드와 순회",
+        "markdown": "객체 `{name: \"차\", qty: 2}`는 두 값을 이름으로 묶는다. 객체 둘을 배열 `[...]`에 넣으면 첫 행은 `[0]`으로, 그 행의 메뉴는 `.name`으로 읽을 수 있다.\n\n```javascript\nconst orders = [{name: \"차\", qty: 2}, {name: \"물\", qty: 0}];\nconsole.log(orders.length);\nconsole.log(orders[0].name, orders[0].qty);\nfor (const order of orders) {\n  console.log(order.name);\n}\n```\n\n**출력**\n\n```text\n2\n차 2\n차\n물\n```\n\nlength는 주문 건수다. `for...of`는 배열의 각 값, 여기서는 주문 객체 하나씩을 order에 넣는다. name으로 읽으면 문자열만 나온다."
+      },
+      {
+        "title": "예제: 금액을 계산하는 함수의 반환값",
+        "markdown": "`function subtotal(price, qty) { ... }`는 계산법을 등록한다. `subtotal(1500, 2)`에서 전달한 값이 순서대로 들어온다. `return` 오른쪽의 값은 호출한 자리에 돌아간다.\n\n```javascript\nfunction subtotal(price, qty) {\n  return price * qty;\n}\nconst bill = subtotal(1500, 2);\nconsole.log(bill);\nconsole.log(subtotal(1000, 3) + bill);\n```\n\n**출력**\n\n```text\n3000\n6000\n```\n\n첫 번째 호출 결과 3000을 bill에 저장했다. 두 번째 호출도 값을 돌려주므로 다른 계산의 일부로 쓸 수 있다."
+      },
+      {
+        "title": "예제: 이름 있는 콜백과 화살표 함수",
+        "markdown": "`map`은 원소를 순서대로 넘기며 전달받은 함수를 호출한다. 이렇게 호출되는 함수가 콜백이다. `name => ...`는 매개변수 하나와 그 값으로 계산할 식을 짧게 적은 함수다.\n\n```javascript\nconst names = [\"차\", \"빵\"];\nfunction label(name) {\n  return \"메뉴: \" + name;\n}\nconsole.log(names.map(label).join(\" / \"));\nconsole.log(names.map(name => name.length).join(\", \"));\n```\n\n**출력**\n\n```text\n메뉴: 차 / 메뉴: 빵\n1, 1\n```\n\n`map(label)`에는 함수 이름만 넘겼다. map이 두 번 대신 호출했다. `join`은 새 배열 사이에 구분자를 넣어 한 문자열로 만든다."
+      },
+      {
+        "title": "예제: 통과한 행의 이름만 추출",
+        "markdown": "filter는 조건이 참인 원소만 새 배열로 남기고 map은 남은 원소 각각을 다른 값으로 변환한다. 나눠 적으면 중간 결과의 의미가 드러난다.\n\n예제 읽기: `x => x.qty > 0`는 주문 하나를 받아 true/false를 반환하는 콜백이고, `x => x.name`은 같은 주문에서 이름만 반환한다. 참인지를 묻는 단계와 값을 바꾸는 단계다.\n\n```javascript\nconst items = [{name:\"차\",qty:0},{name:\"빵\",qty:2}];\nconst available = items.filter(x => x.qty > 0);\nconst labels = available.map(x => x.name);\nconsole.log(labels.join(\", \"));\nconsole.log(items.length, available.length);\n```\n\n**출력**\n\n```text\n빵\n2 1\n```\n\n차는 조건에서 제외됐다. 새 배열을 만들었지만 원본 배열의 길이는 2다."
+      },
+      {
+        "title": "심화 예제: 필터·투영·합산의 반환 계약",
+        "markdown": "```javascript\nconst rows = [{name:\"차\", qty:2}, {name:\"물\", qty:0}, {name:\"빵\", qty:1}];\nconst sold = rows.filter(r => r.qty > 0);\nconsole.log(sold.map(r => r.name).join(\",\"));\nconsole.log(sold.reduce((n, r) => n + r.qty, 0), rows.length);\nconsole.log([].reduce((n, r) => n + r.qty, 0));\n```\n\n**출력**\n\n```text\n차,빵\n3 3\n0\n```\n\nfilter는 두 행을 남기고 map은 그 두 행을 이름으로 바꾼다. reduce는 초기값 0이 있어 빈 배열에서도 호출할 수 있다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "두 번째 주문을 orders[2]로 찾으면 undefined다. 배열의 첫 번째 위치는 0이다.\n\n`subtotal`은 함수라는 값 자체이고 `subtotal(...)`은 지금 실행해서 얻은 결과다. 다음 글에서 이 차이가 핵심이 된다.\n\n콜백이라는 말이 무조건 비동기를 뜻하지는 않는다. 이 map의 콜백은 현재 실행 중에 바로 호출된다.\n\nfilter와 map은 원소 객체를 깊이 복사하지 않는다. 남은 객체를 직접 수정하면 원본에도 보일 수 있다."
+      },
+      {
+        "title": "요약",
+        "markdown": "filter는 남길 행, map은 새 원소, reduce는 누적 결과를 정의한다. 같은 배열을 읽더라도 콜백의 반환값이 어느 역할인지 명시한다.\n\n**선행 개념:** [JavaScript 값과 조건: 선언, 비교, 기본값](/notes/js-first-values/)\n\n**관련 문서:** [DOM 이벤트: 버튼 클릭, 등록 시점과 실행](/notes/dom-click/) · [JavaScript Promise와 async/await: 상태, 연결, 완료 순서](/notes/js-await/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [MDN Array 메서드](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array)"
+      }
+    ],
+    "relatedIds": [
+      "js-first-values",
+      "dom-click",
+      "js-await"
+    ],
+    "redirects": [
+      {
+        "id": "js-callback",
+        "section": 5
+      },
+      {
+        "id": "js-function",
+        "section": 4
+      },
+      {
+        "id": "js-records",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "dom-click",
+    "title": "DOM 이벤트: 버튼 클릭, 등록 시점과 실행",
+    "summary": "이벤트 리스너를 등록할 때 하는 일과 클릭이 도착해서 하는 일을 분리하면 버튼이 언제 상태를 바꾸는지 설명할 수 있다.",
+    "category": "JavaScript",
+    "topic": "브라우저와 비동기",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 11,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**등록.** addEventListener에 함수 참조를 전달한다. 함수를 먼저 호출하면 클릭 시점이 아니라 화면을 준비하는 동안 상태가 변한다.\n\n**대상.** 실제 DOM에는 이벤트 전파와 기본 동작이 있다. target은 발생 위치, currentTarget은 현재 리스너를 붙인 위치다.\n\n**해제.** removeEventListener에는 같은 함수 참조와 대응하는 capture 설정이 필요하다. 새로 작성한 화살표 함수는 같은 본문이어도 다른 객체다.\n\n**예제 환경:** Node.js 18 이상 / HTML 예제는 별도 파일로 브라우저에서 열기. `study-lab`에서 `python verify.py --article dom-click`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 이벤트 등록과 두 번의 호출",
+        "markdown": "클릭 핸들러는 화면을 열 때 주문을 실행하는 함수가 아니라 이후의 클릭을 받을 함수다. 브라우저 예제에서는 버튼을 두 번 누르고 결과를 비교한다. 아래 Node 실습은 DOM 없이 EventTarget으로 같은 등록·호출 순서를 검사한다.\n\n```javascript\nconst target = new EventTarget();\nlet cups = 0;\ntarget.addEventListener(\"click\", () => { cups += 1; });\nconsole.log(\"등록 직후\", cups);\ntarget.dispatchEvent(new Event(\"click\"));\ntarget.dispatchEvent(new Event(\"click\"));\nconsole.log(\"두 번 발생\", cups);\n```\n\n**출력**\n\n```text\n등록 직후 0\n두 번 발생 2\n```\n\nHTML에서 querySelector는 id가 일치하는 요소를 찾는다. textContent를 고치면 표시 글자만 바뀐다. 클릭 콜백을 등록한 시점에는 아무것도 더하지 않는다."
+      },
+      {
+        "title": "브라우저 예제: 이벤트 등록과 두 번의 호출",
+        "markdown": "아래를 `menu.html`로 저장하고 브라우저로 연다.\n\n```html\n<!doctype html>\n<html lang=\"ko\"><meta charset=\"utf-8\"><title>담기</title>\n<button type=\"button\" id=\"add\">차 한 잔 담기</button> <output id=\"qty\">0</output>\n<script>\nlet cups = 0;\ndocument.querySelector(\"#add\").addEventListener(\"click\", () => {\n  cups += 1;\n  document.querySelector(\"#qty\").textContent = String(cups);\n});\n</script></html>\n```"
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "이 코드는 같은 화면 안의 단순 상태다. 새로 고침하면 사라지고 서버에 주문이 저장되지는 않는다."
+      },
+      {
+        "title": "요약",
+        "markdown": "리스너 등록은 클릭 실행이 아니다. 등록 직후 상태와 실제 이벤트 두 번 뒤의 상태를 비교하면 호출 시점이 분명해진다.\n\n**선행 개념:** [HTML 문서와 폼: 의미 있는 요소, 속성, 제출할 값](/notes/html-elements/) · [JavaScript 배열 변환: 객체, 함수, 콜백, map과 filter](/notes/js-array/)\n\n**관련 문서:** [JavaScript Promise와 async/await: 상태, 연결, 완료 순서](/notes/js-await/) · [중복 요청 진단: 연속 클릭과 진행 중 요청 잠금](/notes/inflight/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [MDN EventTarget.addEventListener](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)"
+      }
+    ],
+    "relatedIds": [
+      "html-elements",
+      "js-array",
+      "js-await",
+      "inflight"
+    ]
+  },
+  {
+    "id": "js-await",
+    "title": "JavaScript Promise와 async/await: 상태, 연결, 완료 순서",
+    "summary": "Promise는 나중에 결정될 성공 값 또는 실패를 나타낸다. 코드에 적힌 순서와 비동기 작업이 끝나는 순서는 별도이므로 화면 갱신 조건도 따로 둔다.",
+    "category": "JavaScript",
+    "topic": "브라우저와 비동기",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 12,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**상태.** 대기 중인 Promise는 한 번 이행되거나 거부되면 결과가 바뀌지 않는다. then은 원본이 아니라 새 Promise를 반환한다.\n\n**전달.** 콜백이 값을 반환하면 다음 단계의 성공 값, 오류를 던지면 거부가 된다. async 함수 안에서 await은 현재 함수의 후속 실행만 미룬다.\n\n**경쟁.** 요청 취소와 결과 무시는 다르다. 최근 선택의 버전을 완료 시점에도 검사해야 이전 결과가 최신 화면을 덮지 않는다."
+      },
+      {
+        "title": "Promise에서 어느 값이 전달되는가",
+        "markdown": "| 작성한 식 | 다음 단계가 받는 값 | 실패 경로 |\n|---|---|---|\n| `p.then(x => x + 1)` | 계산된 새 값 | 콜백이 던지면 반환 Promise가 거부됨 |\n| `p.then(x => another(x))` | 반환한 Promise의 최종 값 | 내부 거부가 연결됨 |\n| `p.then(x => { another(x); })` | undefined | 내부 Promise를 반환하지 않아 체인이 기다리지 않음 |\n| `await p` | 이행 값 | 거부 이유가 해당 위치에서 throw처럼 전달됨 |\n| `p.finally(cleanup)` | 일반적으로 원래 성공 값 또는 거부 이유 유지 | cleanup이 던지거나 거부되면 결과가 바뀔 수 있음 |\n\n두 작업을 함께 시작한 뒤 `Promise.all`을 쓰면 결과 배열의 순서는 **입력 순서**다. 가장 느린 항목보다 먼저 전체 성공할 수는 없다. 하나가 거부되면 집합 Promise가 거부되지만, 이미 시작한 나머지 작업이 자동 취소되지는 않는다.\n\n**예제 환경:** Node.js 18 이상. `study-lab`에서 `python verify.py --article js-await`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 이행된 값의 then 체인",
+        "markdown": "`Promise.resolve(\"차\")`로 성공 결과를 담은 Promise를 만든다. `.then(fn)`은 성공 값을 fn에 넘기고 새 Promise를 반환한다. 전달한 콜백은 지금 진행 중인 동기 문장이 끝난 뒤에 실행된다.\n\n```javascript\nconsole.log(\"조회 시작\");\nconst pending = Promise.resolve(\"차\");\npending.then(name => {\n  console.log(\"받은 메뉴\", name);\n  return name.length;\n}).then(size => console.log(\"글자 수\", size));\nconsole.log(\"다음 문장\");\n```\n\n**출력**\n\n```text\n조회 시작\n다음 문장\n받은 메뉴 차\n글자 수 1\n```\n\n다음 문장이 먼저 찍힌다. 첫 then이 반환한 길이 1은 다음 then의 size로 전달된다. 실제 네트워크 없이도 이 순서를 재현할 수 있다."
+      },
+      {
+        "title": "예제: await 앞뒤의 실행 순서",
+        "markdown": "async 함수는 await까지 바로 실행된다. await 뒤의 나머지는 Promise가 이미 해결됐어도 다음 마이크로태스크에서 이어지므로 현재 동기 코드가 먼저 끝난다.\n\n예제 읽기: async 함수는 호출자에게 Promise를 돌려준다. await은 그 함수의 나머지만 기다리게 하며 프로그램 전체를 멈추지 않는다. 앞서 then으로 전달받던 성공 값을 지금은 변수에 받아 쓴다.\n\n```javascript\nasync function read() {\n  console.log(\"요청\");\n  const value = await Promise.resolve(\"빵\");\n  console.log(\"받음\", value);\n  return value;\n}\nconst pending = read();\nconsole.log(\"그사이\");\nconsole.log(\"호출자\", await pending);\n```\n\n**출력**\n\n```text\n요청\n그사이\n받음 빵\n호출자 빵\n```\n\n첫 로그는 함수 호출 중 바로 나온다. 함수가 대기 중일 때 호출자가 그사이를 출력하고, 완료된 값은 마지막 await 뒤에 표시된다."
+      },
+      {
+        "title": "예제: 늦게 도착한 이전 결과 폐기",
+        "markdown": "Promise의 완료를 직접 제어하면 네트워크 우연에 기대지 않고 순서를 재현할 수 있다. 호출마다 번호를 붙이고 await로 돌아온 뒤 자신의 번호가 아직 최신인지 비교한다.\n\n```javascript\nlet version = 0;\nlet screen = \"로딩\";\nasync function select(response) {\n  const mine = ++version;\n  const value = await response;\n  if (mine === version) screen = value;\n}\nlet finishA;\nconst slow = new Promise(resolve => { finishA = resolve; });\nconst a = select(slow);\nawait select(Promise.resolve(\"B\"));\nfinishA(\"A\");\nawait a;\nconsole.log(screen);\n```\n\n**출력**\n\n```text\nB\n```\n\n첫 select가 기다리는 동안 둘째 select가 번호 2로 B를 표시했다. finishA는 첫 Promise를 A로 완료하지만 mine은 1이어서 쓰기를 건너뛴다. ++version은 1을 더한 새 번호를 돌려준다."
+      },
+      {
+        "title": "심화 예제: 실패 전파와 finally의 위치",
+        "markdown": "```javascript\nasync function amount(raw) {\n  try {\n    const value = await Promise.resolve(raw);\n    if (value < 0) throw new RangeError(\"음수\");\n    return value;\n  } finally {\n    console.log(\"정리\");\n  }\n}\nconsole.log(await amount(0));\nconsole.log(await amount(-1).catch(e => e.message));\n```\n\n**출력**\n\n```text\n정리\n0\n정리\n음수\n```\n\nfinally는 성공·실패 모두에서 실행된다. 실패를 가로채 정상 값으로 바꾼 곳은 finally가 아니라 호출자의 catch다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "실패는 성공용 then만으로 처리되지 않는다. 실제 요청에는 catch 또는 try/catch가 필요하다.\n\n이 예제는 네트워크를 호출하지 않는다. Promise의 완료가 항상 성공한다는 뜻도 아니다.\n\n여기서 막은 것은 오래된 응답이 화면에 쓰이는 일뿐이다. 실제 HumouR의 요청 취소·실패·인증 처리는 프로젝트 글에서 별도로 본다."
+      },
+      {
+        "title": "요약",
+        "markdown": "await은 함수의 나머지만 미룬다. 여러 요청이 겹치면 결과를 쓰기 직전에 선택 버전을 다시 확인하고 거부와 정리까지 같은 수명으로 관리한다.\n\n**선행 개념:** [JavaScript 배열 변환: 객체, 함수, 콜백, map과 filter](/notes/js-array/)\n\n**관련 문서:** [비동기 화면 진단: 역순 응답이 최신 선택을 덮는 경우](/notes/request-order/) · [중복 요청 진단: 연속 클릭과 진행 중 요청 잠금](/notes/inflight/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [MDN Promise 사용법](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises)"
+      }
+    ],
+    "relatedIds": [
+      "js-array",
+      "request-order",
+      "inflight"
+    ],
+    "redirects": [
+      {
+        "id": "js-promise",
+        "section": 3
+      },
+      {
+        "id": "promise-order",
+        "section": 5
+      }
+    ]
+  },
+  {
+    "id": "sql-read",
+    "title": "SQL 조회: 행의 단위, 열 선택, 필터와 정렬",
+    "summary": "SELECT는 입력 테이블을 바꾸지 않고 조건에 맞는 결과 행과 열을 만든다. 결과의 모양과 순서는 각각 명시해야 한다.",
+    "category": "SQL",
+    "topic": "관계형 조회",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 13,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**행의 단위.** 주문 한 줄인지 메뉴 한 종류인지 먼저 정한다. 아무런 집계가 없는 SELECT는 같은 값을 가진 행을 자동으로 합치지 않는다.\n\n**조건과 출력.** WHERE는 각 행을 고른다. SELECT 목록의 열 순서가 반환되는 튜플의 위치를 결정한다.\n\n**순서.** ORDER BY가 없으면 저장 순서가 계약이 아니다. 같은 값이 반복되는 정렬 키에는 고유 키를 보조 기준으로 둔다."
+      },
+      {
+        "title": "조회식 읽기",
+        "markdown": "작성 순서의 첫 단어는 SELECT지만 의미를 따라갈 때에는 **FROM → WHERE → SELECT → ORDER BY → LIMIT**로 읽는다. 실행 엔진이 내부에서 물리적으로 정확히 그 순서로 수행한다는 의미는 아니다. `SELECT DISTINCT menu`는 중복 메뉴를 접는다. 주문 건수를 유지해야 하는 화면에서는 반환 행 수가 달라지는 변경이다.\n\n| 표현 | 조건의 단위 | 결과의 단위 |\n|---|---|---|\n| `WHERE qty > 0` | 입력 행 하나 | 양수 주문만 남음 |\n| `SELECT menu, qty` | 출력할 열 | 한 행에 두 값 |\n| `ORDER BY qty DESC, id ASC` | 결과 행 사이 | 동률까지 일관된 순서 |\n| `LIMIT 2` | 정렬된 결과 | 최대 두 행, 전체 행 수 아님 |\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article sql-read`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 테이블 작성과 행·열 관찰",
+        "markdown": "SQL에서는 표를 테이블, 가로 한 줄을 행, 이름 붙은 세로 항목을 열이라고 한다. 이 예제에서는 주문 한 건당 한 행이고, menu는 메뉴명, qty는 수량이다. `SELECT` 뒤에는 보여 줄 열을 쉼표로 나열하고 `FROM` 뒤에는 읽을 표 이름을 쓴다.\n\n아래 Python 예제의 앞부분은 연습용 표를 만드는 준비 코드다. SQL 문장에 집중해도 된다. Python 3.10 이상에서 전체를 `lesson.py`에 저장하고 `python lesson.py`로 실행한다. 별도 DB 설치는 필요 없다.\n\n```python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE orders(id INTEGER, menu TEXT, qty INTEGER)\")\ndb.executemany(\"INSERT INTO orders VALUES (?, ?, ?)\",\n               [(1, \"차\", 2), (2, \"빵\", 1)])\nfor row in db.execute(\"SELECT menu, qty FROM orders ORDER BY id\"):\n    print(*row)\n```\n\n**출력**\n\n```text\n차 2\n빵 1\n```\n\nCREATE TABLE은 빈 표의 열을 정한다. INSERT는 행을 채운다. 마지막 SELECT가 menu와 qty만 선택했고 Python의 `print(*row)`가 두 값을 나란히 표시했다. `:memory:`이므로 실습 후 DB 파일은 남지 않는다."
+      },
+      {
+        "title": "예제: 조건 필터와 열 선택",
+        "markdown": "FROM으로 기준 표를 정하고 WHERE로 행을 거른 뒤 SELECT로 필요한 열을 고른다. 결과 순서까지 계약이라면 ORDER BY를 붙인다.\n\n```python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE stock(name TEXT, qty INTEGER)\")\ndb.executemany(\"INSERT INTO stock VALUES (?,?)\", [(\"pen\", 2), (\"cup\", 5), (\"bag\", 1)])\nfor name, in db.execute(\"SELECT name FROM stock WHERE qty <= ? ORDER BY qty, name\", (2,)):\n    print(name)\n```\n\n**출력**\n\n```text\nbag\npen\n```\n\n수량 1인 bag이 먼저, 2인 pen이 다음이다. 조건에 사용한 qty 열이 출력 목록에 꼭 있어야 하는 것은 아니다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "행의 위치가 자동으로 입력 순서로 유지된다고 가정하지 않는다. 여기서는 id로 명시적으로 정렬했다.\n\nMySQL 강의의 공통 SQL을 SQLite 메모리 DB에서 확인한다. 두 엔진의 모든 문법이 같다는 뜻은 아니다."
+      },
+      {
+        "title": "요약",
+        "markdown": "반환 열과 정렬 키를 명시하고 WHERE가 어느 행을 제외했는지 확인한다. 같은 쿼리처럼 보여도 DISTINCT나 LIMIT이 결과의 단위를 바꾼다.\n\n**선행 개념:** 별도의 선행 문서 없음\n\n**관련 문서:** [SQL 집계: NULL, COUNT, GROUP BY, HAVING](/notes/sql-aggregate/) · [SQL 관계와 JOIN: 기본키, 외래키, 일치 행](/notes/sql-inner-join/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [SQLite SELECT 문법](https://sqlite.org/lang_select.html)"
+      }
+    ],
+    "relatedIds": [
+      "sql-aggregate",
+      "sql-inner-join"
+    ],
+    "redirects": [
+      {
+        "id": "sql-table",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "sql-aggregate",
+    "title": "SQL 집계: NULL, COUNT, GROUP BY, HAVING",
+    "summary": "집계의 출발점은 무엇을 한 행으로 셀 것인가다. COUNT(*)와 COUNT(열)는 NULL이 있을 때 다른 분모를 만든다.",
+    "category": "SQL",
+    "topic": "관계형 조회",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 14,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**집계 전.** WHERE는 그룹을 만들기 전 입력 행을 거른다. 금액 0은 관측값이며 NULL과 같지 않다.\n\n**집계 후.** GROUP BY가 같은 키의 행을 모으면 HAVING이 집계가 끝난 그룹을 거른다. 키가 없는 전체 집계와 구분한다.\n\n**빈 입력.** 전체 집계에서 COUNT는 0이고 SUM은 보통 NULL이다. 강제로 0으로 바꿀 때에는 ‘관측 없음’을 ‘합계 0’으로 취급해도 되는지 확인한다."
+      },
+      {
+        "title": "같은 세 줄을 두 가지 분모로 세기",
+        "markdown": "| 가격 입력 | 전체 건수에 기여 | 확인된 가격 수에 기여 | 합계에 기여 |\n|---|---:|---:|---|\n| 1500 | 1 | 1 | 1500 |\n| 0 | 1 | 1 | 0 |\n| NULL | 1 | 0 | 제외 |\n\n따라서 `AVG(price)`는 이 세 줄에서 750이다. `SUM(price) / COUNT(*)`를 ‘평균’이라고 쓰면 결측을 0원으로 처리한 500이 된다. 소수 계산이 필요한 쿼리에서는 DB와 입력 타입에 따라 정수 나눗셈도 확인한다. `COUNT(DISTINCT menu)`는 메뉴 종류 수이지 주문 수가 아니다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article sql-aggregate`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 가격이 0인 행과 NULL인 행의 집계",
+        "markdown": "`NULL`은 알 수 없거나 없는 값을 나타낸다. `0`은 알고 있는 값이다. `COUNT`, `SUM` 같은 집계 함수는 여러 행을 요약한다. 빈 값을 비교할 때에는 `= NULL` 대신 `IS NULL`을 쓴다.\n\n아래 Python 예제의 앞부분은 연습용 표를 만드는 준비 코드다. SQL 문장에 집중해도 된다. Python 3.10 이상에서 전체를 `lesson.py`에 저장하고 `python lesson.py`로 실행한다. 별도 DB 설치는 필요 없다.\n\n```python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE orders(menu TEXT, price INTEGER)\")\ndb.executemany(\"INSERT INTO orders VALUES (?,?)\", [(\"차\",1500), (\"물\",0), (\"빵\",None)])\nprint(*db.execute(\"SELECT COUNT(*), COUNT(price), SUM(price) FROM orders\").fetchone())\nprint(*db.execute(\"SELECT menu FROM orders WHERE price IS NULL\").fetchone())\n```\n\n**출력**\n\n```text\n3 2 1500\n빵\n```\n\nCOUNT(*)에는 세 행 모두, COUNT(price)에는 차와 물만 들어간다. SUM(price)는 확인된 가격 1500과 0을 더했다. None은 저장 시 SQL의 NULL이 된다."
+      },
+      {
+        "title": "예제: 그룹 합계와 HAVING 필터",
+        "markdown": "WHERE는 집계 전의 행, HAVING은 집계가 끝난 묶음을 거른다. GROUP BY가 어떤 키로 묶을지를 정한다.\n\n```python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE sales(item TEXT, qty INTEGER)\")\ndb.executemany(\"INSERT INTO sales VALUES (?,?)\", [(\"tea\",1),(\"tea\",2),(\"cake\",2)])\nq = \"\"\"SELECT item, SUM(qty) FROM sales GROUP BY item\n       HAVING SUM(qty) >= 3 ORDER BY item\"\"\"\nprint(db.execute(q).fetchall())\n```\n\n**출력**\n\n```text\n[('tea', 3)]\n```\n\ntea의 개별 주문은 어느 것도 3개가 아니지만 묶으면 3개다. cake는 묶어도 2개여서 탈락한다."
+      },
+      {
+        "title": "심화 예제: 빈 입력과 실제 합계 0 구별",
+        "markdown": "```python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE payment(amount INTEGER)\")\nfor stage in (\"empty\", \"zero\"):\n    if stage == \"zero\":\n        db.execute(\"INSERT INTO payment VALUES (0)\")\n    print(stage, db.execute(\"SELECT COUNT(*), COUNT(amount), SUM(amount) FROM payment\").fetchone())\n```\n\n**출력**\n\n```text\nempty (0, 0, None)\nzero (1, 1, 0)\n```\n\n두 결과의 금액을 모두 0으로 변환해 버리면 자료가 비어 있던 첫 번째 상황을 복원할 수 없다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "모든 값이 NULL이면 SUM은 보통 0이 아니라 NULL이다. 매출 0이라는 뜻으로 채워 넣기 전에 해석 기준을 정한다.\n\n그룹 단위가 바뀌면 합계의 의미도 바뀐다. 같은 이름을 가진 서로 다른 상품은 고유 ID로 묶어야 한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "COUNT(*)·COUNT(열)·SUM(열)을 나란히 보면 전체 건수, 확인된 건수, 관측된 총량이 분리된다. 무엇을 평균의 분모로 삼았는지도 같이 남긴다.\n\n**선행 개념:** [SQL 조회: 행의 단위, 열 선택, 필터와 정렬](/notes/sql-read/)\n\n**관련 문서:** [pandas 집계: 결측, 그룹별 행 수와 분모](/notes/frame-group/) · [시계열 EDA 설계: 일별 결합 단위와 구성비 효과](/notes/daily-grain/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [SQLite 집계 함수](https://sqlite.org/lang_aggfunc.html)"
+      }
+    ],
+    "relatedIds": [
+      "sql-read",
+      "frame-group",
+      "daily-grain"
+    ],
+    "redirects": [
+      {
+        "id": "sql-count-null",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "sql-inner-join",
+    "title": "SQL 관계와 JOIN: 기본키, 외래키, 일치 행",
+    "summary": "제약은 저장 가능한 상태를 규정하고 JOIN은 이미 저장된 행 중 조합할 대상을 고른다. JOIN만 쓴다고 잘못된 참조를 막아 주지는 않는다.",
+    "category": "SQL",
+    "topic": "관계와 무결성",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 15,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**제약.** 기본키는 행의 신원을, 외래키는 참조가 존재해야 한다는 조건을 표현한다. NULL 허용 여부는 별도로 정한다.\n\n**조합.** INNER JOIN은 ON이 참인 모든 행 쌍을 만든다. 상대 쪽에 여러 일치 행이 있으면 결과가 늘어난다.\n\n**환경.** SQLite 외래키 검사는 연결 단위로 설정을 확인해야 한다. 제약 있는 예제와 조인으로 누락을 관찰하는 예제를 별도 데이터베이스에서 실행한다."
+      },
+      {
+        "title": "조인 결과 크기를 예측하기",
+        "markdown": "왼쪽 키 A가 두 번, 오른쪽 키 A가 세 번 있다면 INNER JOIN은 A에 대해 여섯 행을 만든다. 식별자로 쓸 오른쪽 열이 유일함을 확인하지 않고 조인 뒤 매출을 더하면 합계가 부풀 수 있다. 오른쪽에서 매치가 0이면 INNER JOIN은 0행, LEFT JOIN은 왼쪽의 각 행마다 오른쪽을 NULL로 채운 행을 남긴다. `DISTINCT`를 마지막에 덧붙이는 것은 이 관계의 오류를 고치는 방법이 아니다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article sql-inner-join`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 참조 무결성으로 잘못된 주문 거절",
+        "markdown": "기본키는 각 고객을 구별하고 외래키는 주문의 고객 값이 실제 고객 키에 존재하도록 제한한다. 빈 키를 허용할지는 NOT NULL로 따로 결정한다.\n\n```python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"PRAGMA foreign_keys=ON\")\ndb.executescript(\"\"\"\nCREATE TABLE customer(id INTEGER PRIMARY KEY);\nCREATE TABLE orders(customer_id INTEGER NOT NULL REFERENCES customer(id));\nINSERT INTO customer VALUES (1);\n\"\"\")\nfor value in (1, 9):\n    try:\n        db.execute(\"INSERT INTO orders VALUES (?)\", (value,))\n        print(\"저장\", value)\n    except sqlite3.IntegrityError:\n        print(\"연결 없음\", value)\n```\n\n**출력**\n\n```text\n저장 1\n연결 없음 9\n```\n\n존재하는 1만 주문에 들어간다. SQLite에서는 이 연결의 외래키 검사를 명시적으로 켰다."
+      },
+      {
+        "title": "예제: 일치하는 메뉴만 조합",
+        "markdown": "JOIN은 두 표 사이에 어떤 값이 일치해야 하는지 ON으로 정한다. `o`와 `m`은 각 표의 짧은 별명이다. `o.menu_id = m.id`라고 적으면 숫자가 같은 행끼리 연결된다.\n\n아래 Python 예제의 앞부분은 연습용 표를 만드는 준비 코드다. SQL 문장에 집중해도 된다. Python 3.10 이상에서 전체를 `lesson.py`에 저장하고 `python lesson.py`로 실행한다. 별도 DB 설치는 필요 없다.\n\n```python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE menu(id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE orders(id INTEGER, menu_id INTEGER);\nINSERT INTO menu VALUES (7,'차');\nINSERT INTO orders VALUES (1,7),(2,9);\n\"\"\")\nq = \"\"\"SELECT o.id, m.name FROM orders AS o\n       JOIN menu AS m ON o.menu_id = m.id ORDER BY o.id\"\"\"\nprint(db.execute(q).fetchall())\n```\n\n**출력**\n\n```text\n[(1, '차')]\n```\n\n주문 1은 메뉴 7과 연결돼 이름이 붙었다. 주문 2의 메뉴 9는 표에 없어 이 종류의 JOIN에서는 행이 나오지 않는다."
+      },
+      {
+        "title": "심화 예제: 중복 키로 인한 행 수 증가",
+        "markdown": "```python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\nq = \"\"\"WITH a(k) AS (VALUES(1),(1)), b(k) AS (VALUES(1),(1),(1))\n       SELECT COUNT(*) FROM a JOIN b ON a.k=b.k\"\"\"\nprint(db.execute(q).fetchone()[0])\n```\n\n**출력**\n\n```text\n6\n```\n\n두 행 각각이 오른쪽 세 행과 모두 일치한다. 조인 결과가 2가 되길 기대했다면 집계 이전에 오른쪽 키 유일성부터 검토해야 한다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "기본키는 사람 이름처럼 바뀌거나 중복될 값을 대체하지 않는다. 외래키만으로 주문 금액의 범위는 검사되지 않는다.\n\n불일치 행을 숨길지 남길지가 제품 요구사항이다. 뒤의 TCO 글에서는 단가가 없어도 차는 남겨야 해서 LEFT JOIN으로 바꾼다."
+      },
+      {
+        "title": "요약",
+        "markdown": "무결성 위반은 저장 경계에서, 행 손실·증식은 조회 경계에서 검사한다. 같은 키가 여러 번 나온다면 기대하는 관계가 일대일인지 일대다인지부터 다시 쓴다.\n\n**선행 개념:** [SQL 조회: 행의 단위, 열 선택, 필터와 정렬](/notes/sql-read/)\n\n**관련 문서:** [기준 차량 보존: 가격 누락을 표현하는 LEFT JOIN](/notes/left-join/) · [수집 저장의 원자성: 원본과 정규화 기록을 한 트랜잭션으로](/notes/atomic-import/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [SQLite 외래키](https://sqlite.org/foreignkeys.html)"
+      }
+    ],
+    "relatedIds": [
+      "sql-read",
+      "left-join",
+      "atomic-import"
+    ],
+    "redirects": [
+      {
+        "id": "sql-keys",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "left-join",
+    "title": "기준 차량 보존: 가격 누락을 표현하는 LEFT JOIN",
+    "summary": "차량 목록이 기준일 때 현재 가격표가 없다는 이유로 차량 자체가 사라져서는 안 된다. 오른쪽 값이 없는 상태를 NULL로 보존한다.",
+    "category": "SQL",
+    "topic": "관계와 무결성",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "TCO Insight",
+    "documentType": "Engineering",
+    "studyOrder": 16,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**INNER JOIN.** 가격을 계산할 수 있는 행만 보고 싶을 때 적합하다. 모든 차량 목록을 보여 주려는 목적에는 누락을 숨긴다.\n\n**LEFT JOIN.** 차량을 보존하지만 오른쪽 키가 유일하지 않다면 한 차량이 여러 행으로 늘어난다. 가격의 기준일과 키의 유일성을 함께 정의한다.\n\n**필터 위치.** 오른쪽 열에 대한 조건을 WHERE에 무조건 두면 매칭되지 않은 행이 떨어질 수 있다. 조인할 가격을 고르는 조건인지 결과 행을 제외하는 조건인지 구분한다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article left-join`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 가격이 없는 차량 행 유지",
+        "markdown": "차량을 기준 표로 정하고 각 행의 연료 코드를 가격표에서 조회한다. 대응 키가 없으면 차량을 탈락시키는 대신 가격 자리만 NULL로 채운다. 오른쪽의 기본키가 1:다 증식을 막는다.\n\n```python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE car(name TEXT, fuel TEXT);\nCREATE TABLE rate(fuel TEXT PRIMARY KEY, won INTEGER);\nINSERT INTO car VALUES ('A','gas'),('B','ev');\nINSERT INTO rate VALUES ('gas',1800);\n\"\"\")\nfor row in db.execute(\"\"\"SELECT c.name, r.won FROM car c\n                         LEFT JOIN rate r ON c.fuel=r.fuel ORDER BY c.name\"\"\"):\n    print(*row)\n```\n\n**출력**\n\n```text\nA 1800\nB None\n```\n\n가격표의 fuel은 기본키라 한 차에 두 가격이 한꺼번에 붙지 않는다. B에 대응하는 가격이 없으므로 행은 유지되고 가격만 None이다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**TCO Insight** · TCO처럼 차량 제원과 외부 단가를 조합하는 화면에 쓸 수 있다. 실제 팀 DB는 MySQL이고 학습판은 설치 없는 SQLite 메모리 DB다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "여러 날짜의 가격을 보유한다면 연료 하나로는 키가 부족하다. 적용 시점과 지역 같은 차원을 포함해야 한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "오른쪽 가격이 없을 때 왼쪽 차량을 남기고 금액만 NULL로 표시한다. 오른쪽 키 중복으로 결과가 늘지는 않는지 별도로 센다.\n\n**선행 개념:** [SQL 관계와 JOIN: 기본키, 외래키, 일치 행](/notes/sql-inner-join/)\n\n**관련 문서:** [비용 비교 설계: 연비·주행거리·연간 비용을 월 단위로 환산](/notes/unit-cost/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- TCO Insight에서 이 개념이 나온 배경\n- [팀 README의 데이터 구성](https://github.com/minhyeok328/1st_project/blob/28593ddffa1b47123099827aa4b87ba0ec27a32d/README.md)\n- [SQLite SELECT 문법](https://sqlite.org/lang_select.html)"
+      }
+    ],
+    "relatedIds": [
+      "sql-inner-join",
+      "unit-cost"
+    ]
+  },
+  {
+    "id": "atomic-import",
+    "title": "수집 저장의 원자성: 원본과 정규화 기록을 한 트랜잭션으로",
+    "summary": "원본 근거와 그것에서 만든 표시 레코드가 따로 커밋되면 중간 실패 때 어느 한쪽만 남는다. 관련 쓰기를 같은 성공·실패 단위로 묶는다.",
+    "category": "SQL",
+    "topic": "무결성과 이력",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "MIGAM · 미감",
+    "documentType": "Engineering",
+    "studyOrder": 17,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**분리 커밋.** 원본 저장 뒤 표시 저장이 실패하면 조회가 반만 갱신된다. 각 테이블이 겉보기에는 정상이라도 출처 연결이 깨진다.\n\n**단일 트랜잭션.** 예외를 밖으로 전달해 관련 쓰기를 함께 롤백한다. 성공 경로뿐 아니라 두 번째 쓰기에 의도적으로 실패를 넣어 두 테이블의 잔존 행을 확인한다.\n\n**경계.** 원자성이 중복 방지나 파일·외부 API 호출의 취소까지 제공하지는 않는다. 재시도 식별 키와 외부 부작용 처리는 별도 계약이다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article atomic-import`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 두 번째 쓰기 실패 시 롤백",
+        "markdown": "두 INSERT를 같은 with 블록 안에서 실행한다. 둘 다 통과하면 commit, 실행 중 예외가 블록 밖으로 나가면 rollback 한다. 오류를 블록 안에서 삼키면 성공한 것으로 끝날 수 있다.\n\n```python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE show(id INTEGER PRIMARY KEY);\nCREATE TABLE evidence(source_id TEXT UNIQUE, show_id INTEGER);\nINSERT INTO evidence VALUES ('taken', 0);\n\"\"\")\ntry:\n    with db:\n        db.execute(\"INSERT INTO show VALUES (?)\", (1,))\n        db.execute(\"INSERT INTO evidence VALUES (?,?)\", (\"taken\", 1))\nexcept sqlite3.IntegrityError:\n    print(\"출처 충돌\")\nprint(\"새 전시\", db.execute(\"SELECT count(*) FROM show\").fetchone()[0])\n```\n\n**출력**\n\n```text\n출처 충돌\n새 전시 0\n```\n\n두 번째 INSERT가 유일 제약을 어기면 예외가 with 바깥으로 나간다. 첫 INSERT도 함께 롤백되므로 사라진다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**MIGAM · 미감** · MIGAM의 반복 수집에서 원본과 정규화된 전시를 함께 추적해야 했던 문제를 SQLite로 줄였다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "이 예제는 롤백만 검증한다. 재시도의 안전성은 외부 호출, 제약 조건, 충돌 정책까지 확인해야 한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "중간 쓰기를 실패시킨 뒤 원본과 정규화 행이 함께 남거나 함께 롤백되는지 확인한다. 성공 경로 통과만으로는 원자성을 검증하지 못한다.\n\n**선행 개념:** [SQL 관계와 JOIN: 기본키, 외래키, 일치 행](/notes/sql-inner-join/)\n\n**관련 문서:** [전시 레코드 병합: 식별 규칙과 회귀 검증](/notes/entity-match/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- MIGAM · 미감에서 이 개념이 나온 배경\n- [수집 결과 저장 경계](https://github.com/minhyeok328/MIGAM/blob/e2309289516474d91eefda805b09177c566c721c/backend/data_pipeline/persistence.py)\n- [SQLite 트랜잭션](https://sqlite.org/lang_transaction.html)"
+      }
+    ],
+    "relatedIds": [
+      "sql-inner-join",
+      "entity-match"
+    ]
+  },
+  {
+    "id": "same-price",
+    "title": "거래 목록 설계: 동률을 보존하는 키셋 페이지네이션",
+    "summary": "같은 날짜와 가격의 두 거래를 한 거래로 간주하지 않는다. 정렬에 고유한 타이브레이커를 포함해 마지막으로 본 행 다음에서 조회를 재개한다.",
+    "category": "SQL",
+    "topic": "정렬과 조회",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "Loconomy",
+    "documentType": "Engineering",
+    "studyOrder": 18,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**날짜만 커서로 사용.** 경계일에 여러 거래가 있으면 그날 남은 행을 건너뛰거나 다시 읽는다. 가격을 더해도 같은 가격의 다른 거래는 남는다.\n\n**복합 정렬.** 날짜와 고유 ID를 같은 방향으로 정렬하고 다음 페이지의 비교 연산을 그 정렬과 맞춘다. 중복 여부는 거래 ID로 비교한다.\n\n**범위.** 새 거래가 추가되거나 게시 버전이 철회될 때의 일관성은 스냅샷·버전 계약에 달려 있다. 합성 행 통과를 실제 서울 거래 공개 검증으로 부르지 않는다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article same-price`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 동일 날짜의 거래 페이지 경계",
+        "markdown": "날짜 내림차순 후 ID 내림차순을 적용한다. 다음 페이지는 “날짜가 이전이거나, 날짜가 같고 ID가 더 작은” 행부터다. SQL의 튜플 비교가 두 조건을 한 번에 표현한다.\n\n```python\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE sale(day TEXT, id INTEGER, price INTEGER)\")\ndb.executemany(\"INSERT INTO sale VALUES (?,?,?)\",\n               [(\"04-02\", 3, 700), (\"04-02\", 2, 700), (\"04-01\", 1, 600)])\ndef page(cursor):\n    return db.execute(\"\"\"SELECT day,id FROM sale WHERE (day,id)<(?,?)\n                         ORDER BY day DESC,id DESC LIMIT 1\"\"\", cursor).fetchone()\ncursor = (\"99\", 0)\nwhile (row := page(cursor)) is not None:\n    print(*row)\n    cursor = row\n```\n\n**출력**\n\n```text\n04-02 3\n04-02 2\n04-01 1\n```\n\n행 값 비교가 날짜가 같으면 id까지 비교한다. 날짜만 <로 비교하면 두 번째 행이 다음 페이지에서 누락된다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**Loconomy** · Loconomy의 행정동·분기별 아파트 실거래 목록을 설계한 문제다. 합성 예제에는 건물 주소·실거래 원본이 없다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "커서만으로 동시 갱신·철회가 해결되지는 않는다. 실제 응답은 공개된 버전과 정렬 조건에도 묶어야 한다. 예제의 월-일은 한 해 안에서만 정렬된다. 실제 계약일은 연도를 포함한 날짜형으로 보관한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "재개 조건은 정렬 조건과 같은 열 묶음을 써야 한다. 날짜가 같아도 서로 다른 거래 ID가 두 페이지 사이에서 빠지지 않는지 검사한다.\n\n**선행 개념:** [SQL 조회: 행의 단위, 열 선택, 필터와 정렬](/notes/sql-read/) · [API 수집과 페이지 커서: 종료 조건과 중복 감지](/notes/api-pages/)\n\n**관련 문서:** [게시 결과의 수명주기: 버전 확인과 조회 철회](/notes/release-withdraw/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- Loconomy에서 이 개념이 나온 배경\n- [Loconomy 프로젝트 자료](https://github.com/minhyeok328/Loconomy/blob/f711904b837bcd046105fed3706c2793fd7684a0/docs/ml/task-009-evaluation.md)\n- [SQLite SELECT 문법](https://sqlite.org/lang_select.html)"
+      }
+    ],
+    "relatedIds": [
+      "sql-read",
+      "api-pages",
+      "release-withdraw"
+    ]
+  },
+  {
+    "id": "api-pages",
+    "title": "API 수집과 페이지 커서: 종료 조건과 중복 감지",
+    "summary": "불투명한 커서는 다음 조회의 위치를 서버가 정하는 계약이다. 한 페이지의 행 수를 보고 끝을 짐작하면 마지막 페이지를 잘못 판단할 수 있다.",
+    "category": "데이터 수집",
+    "topic": "원격 응답",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 19,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**반복.** 초기 요청과 후속 요청을 나눈다. 서버가 준 next를 그대로 쓰고 종료 값은 자료 명세에 맞춰 해석한다.\n\n**안전성.** 이미 방문한 커서가 반복되면 그대로 순회하지 않는다. 무한 반복 신호와 정상적인 빈 결과를 구별한다.\n\n**재현.** 시점이 달라져 순서가 바뀌는 데이터에서 정확히 한 번의 전달은 커서만으로 보장되지 않는다. 버전 또는 고유 키에 대한 정책이 필요하다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article api-pages`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 후속 커서를 따른 페이지 수집",
+        "markdown": "응답이 다음 페이지 표식(cursor)을 제공하면 항목 개수로 추측하지 않고 그 표식을 따른다. 외부에 접속하는 대신 미리 만든 응답 사전을 공급한다.\n\n```python\npages = {\"start\": {\"items\":[1,2], \"next\":\"b\"},\n         \"b\": {\"items\":[3,4], \"next\":None}}\ncursor = \"start\"\nseen = set()\nresult = []\nwhile cursor is not None:\n    if cursor in seen:\n        raise ValueError(\"반복 커서\")\n    seen.add(cursor)\n    page = pages[cursor]\n    result.extend(page[\"items\"])\n    cursor = page[\"next\"]\nprint(result)\n```\n\n**출력**\n\n```text\n[1, 2, 3, 4]\n```\n\n마지막 페이지가 꽉 찼지만 next가 None이라 정확히 종료했다. 같은 토큰이 다시 오면 무한 반복 대신 오류로 드러난다."
+      },
+      {
+        "title": "심화 예제: 종료되지 않는 커서 반복 구별",
+        "markdown": "```python\ndef walk(pages):\n    token, seen, found = \"start\", set(), []\n    while token is not None:\n        if token in seen:\n            return \"반복\", tuple(found)\n        seen.add(token)\n        rows, token = pages[token]\n        found.extend(rows)\n    return \"종료\", tuple(found)\n\nprint(walk({\"start\": ([1], \"p2\"), \"p2\": ([], None)}))\nprint(walk({\"start\": ([1], \"p2\"), \"p2\": ([], \"p2\")}))\n```\n\n**출력**\n\n```text\n('종료', (1,))\n('반복', (1,))\n```\n\n결과 행은 두 경우가 같아도 수집 결과의 신뢰도는 다르다. 두 번째는 정상적으로 전체 자료를 읽었다는 근거가 없다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "모든 API가 cursor 방식은 아니다. 실제 서비스의 페이지 규약·요청 제한·재시도 정책을 확인한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "항목 수로 다음 페이지를 추측하지 말고 응답의 다음 표식과 종료 규약을 따른다. 재개와 중복 방지가 필요하면 커서 이외의 버전 조건도 확인한다.\n\n**선행 개념:** [Python 딕셔너리: 키 조회, 순회, 갱신과 빈도 집계](/notes/dict-get/) · [Python 조건과 반복: 통과 판정, 순번, 누적](/notes/conditions-loops/)\n\n**관련 문서:** [거래 목록 설계: 동률을 보존하는 키셋 페이지네이션](/notes/same-price/) · [외부 데이터 계약: JSON 단건·목록과 CSV 열 순서 정규화](/notes/api-shape/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [Google AIP-158 페이지 이동 계약의 예](https://google.aip.dev/158)"
+      }
+    ],
+    "relatedIds": [
+      "dict-get",
+      "conditions-loops",
+      "same-price",
+      "api-shape"
+    ]
+  },
+  {
+    "id": "static-html",
+    "title": "정적 HTML 수집: 파서, 선택자와 누락 처리",
+    "summary": "내려받은 HTML에서 레코드 경계를 먼저 정한 뒤 그 안의 필드를 추출한다. 데이터가 없다는 것과 선택자가 더 이상 맞지 않는 것은 구분해야 한다.",
+    "category": "데이터 수집",
+    "topic": "HTML 파싱",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 20,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**단위.** 페이지 전체의 텍스트 두 목록을 위치로 결합하면 중간에 필드가 빠졌을 때 행이 어긋난다. 항목별 요소 안에서 찾는다.\n\n**텍스트.** get_text의 strip은 양끝 공백을 제거한다. 속성 값이 필요한 링크 주소 등은 본문과 별도로 읽는다.\n\n**한계.** 초기 HTML에 없는 JavaScript 생성 요소는 정적 파서가 만들어 주지 않는다. 빈 결과를 정상 응답으로 저장하기 전 문서 구조를 확인한다.\n\n**예제 환경:** Python 3.12~3.13 + Beautiful Soup. `study-lab`에서 `python verify.py --article static-html`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 레코드 안에서 원하는 필드 선택",
+        "markdown": "HTML 파서는 태그와 속성의 트리를 만든다. CSS 선택자로 목록 아래의 특정 클래스를 찾고 각 요소에서 공백을 정리한 텍스트만 추출한다.\n\n```python\nfrom bs4 import BeautifulSoup\nhtml = '<ul id=\"menu\"><li class=\"name\">  차  </li><li class=\"name\">물</li></ul><button>담기</button>'\ndoc = BeautifulSoup(html, \"html.parser\")\nnames = [e.get_text(strip=True) for e in doc.select(\"#menu .name\")]\nprint(names)\nprint(doc.select_one(\".missing\") is None)\n```\n\n**출력**\n\n```text\n['차', '물']\nTrue\n```\n\n버튼은 선택자에 맞지 않아 포함되지 않는다. 하나를 찾는 select_one은 일치가 없으면 None이다."
+      },
+      {
+        "title": "심화 예제: 필드가 없는 항목에서 행의 대응 유지",
+        "markdown": "```python\nfrom bs4 import BeautifulSoup\nhtml = \"<ul><li><b>차</b><i>2</i></li><li><b>물</b></li><li><b>빵</b><i>3</i></li></ul>\"\ndoc = BeautifulSoup(html, \"html.parser\")\nfor row in doc.select(\"li\"):\n    price = row.select_one(\"i\")\n    print(row.b.get_text(), None if price is None else int(price.get_text()))\n```\n\n**출력**\n\n```text\n차 2\n물 None\n빵 3\n```\n\n모든 이름과 모든 가격을 각각 모은 뒤 zip하면 물에 빵 가격 3이 연결된다. 한 항목의 컨테이너 안에서 값을 찾으면 누락된 항목이 있어도 다음 행이 어긋나지 않는다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "실제 사이트 접속 없이 직접 쓴 HTML만 파싱한다. 동적으로 그린 DOM, 접근 허용 여부, 수집 약관은 확인하지 않는다."
+      },
+      {
+        "title": "요약",
+        "markdown": "필드를 전역 목록으로 따로 수집하지 말고 한 레코드의 컨테이너 안에서 묶는다. 빈 목록은 데이터 없음과 파서 불일치를 나눠 해석한다.\n\n**선행 개념:** [HTML 문서와 폼: 의미 있는 요소, 속성, 제출할 값](/notes/html-elements/) · [CSS 선택자와 선언: 클래스, 자손, 직접 자식](/notes/css-rule/)\n\n**관련 문서:** [외부 데이터 계약: JSON 단건·목록과 CSV 열 순서 정규화](/notes/api-shape/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [Beautiful Soup 공식 문서](https://www.crummy.com/software/BeautifulSoup/bs4/doc/)"
+      }
+    ],
+    "relatedIds": [
+      "html-elements",
+      "css-rule",
+      "api-shape"
+    ]
+  },
+  {
+    "id": "api-shape",
+    "title": "외부 데이터 계약: JSON 단건·목록과 CSV 열 순서 정규화",
+    "summary": "TCO 연비 자료처럼 출력해야 할 열이 같아도 공급자 형식은 달라진다. 읽는 입구에서 모양과 열 이름을 정규화하면 뒤의 계산은 같은 행 계약만 사용한다.",
+    "category": "데이터 수집",
+    "topic": "스키마 정규화",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "TCO Insight",
+    "documentType": "Engineering",
+    "studyOrder": 21,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**위치에 의존.** CSV 두 번째 열을 읽는 구현은 간단하지만 열 순서만 바뀌어도 다른 의미의 값을 조용히 선택할 수 있다.\n\n**분기 분산.** 단건과 목록을 호출자마다 처리하면 일부 화면만 다른 동작을 할 수 있다. 정규화 지점을 한 곳에 두면 예상 밖의 타입을 오류로 반환할 수 있다.\n\n**검증 기준.** 두 공급 형식을 같은 내부 필드로 읽는지, 빈 목록과 잘못된 객체를 구분하는지 검사한다. 필드 이름이 같다는 것만으로 단위까지 일치하지는 않는다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article api-shape`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: JSON 단건·목록·빈 목록 처리",
+        "markdown": "입력의 바깥 타입부터 결정한다. dict면 길이 1인 리스트로 승격하고, 리스트면 원소가 모두 객체인지 확인한다. 행마다 모델명을 읽는 코드는 이 검사 이후에만 실행한다.\n\n```python\ndef items(value):\n    if isinstance(value, dict):\n        value = [value]\n    if not isinstance(value, list) or not all(isinstance(r, dict) for r in value):\n        raise ValueError(\"unexpected item shape\")\n    return [row[\"model\"] for row in value]\n\nfor payload in ({\"model\": \"A\"}, [{\"model\": \"A\"}, {\"model\": \"B\"}], []):\n    print(items(payload))\n```\n\n**출력**\n\n```text\n['A']\n['A', 'B']\n[]\n```\n\n대괄호는 한 건을 복제하지 않고 “원소가 한 개인 목록”으로 감싼다. 마지막 줄부터는 응답 건수에 관계없이 같은 필드 접근을 쓴다."
+      },
+      {
+        "title": "예제: CSV 헤더로 같은 열 읽기",
+        "markdown": "DictReader는 첫 행에서 열 이름을 읽어 이후 행을 사전으로 만든다. 같은 키의 값을 꺼내고 숫자로 바꾸는 순서를 지키면 파일마다 열을 다시 정렬할 필요가 없다.\n\n```python\nimport csv\nfrom io import StringIO\npayload = '연비,차종\\n\"12.5\",A\\n'\nfor row in csv.DictReader(StringIO(payload)):\n    print(row[\"차종\"], float(row[\"연비\"]), \"km/L\")\nother = '차종,연비\\nB,10.2\\n'\nfor row in csv.DictReader(StringIO(other)):\n    print(row[\"차종\"], float(row[\"연비\"]), \"km/L\")\n```\n\n**출력**\n\n```text\nA 12.5 km/L\nB 10.2 km/L\n```\n\n둘째 파일의 열 순서를 바꿨지만 같은 이름으로 접근했다. float 변환 이후에만 연비를 수치 계산에 넣을 수 있다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**TCO Insight** · TCO의 연비 API 파서는 단일 item 객체를 목록으로 바꾸고 고정 필드를 뽑는다. 이 예제는 그 경계만 남긴 교육용 파서다.\n\n**원본에서 확인한 구현.** 실제 `getdata`는 `response → body → items → item`을 따라간 다음 dict 한 건을 `[data_item]`으로 감싼다. 저 지점이 바로 공급자 형식을 팀 내부 목록으로 바꾸는 경계다.\n\n**TCO Insight** · TCO에서 연비 API·CSV를 다뤘던 작업을 메모리 문자열로 재구성했다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "통신 오류, 요청 한도와 단위 변환은 별도 문제다. 모든 예외에 []를 반환하면 데이터가 실제로 없었는지 알 수 없다.\n\n열 이름이 바뀌거나 단위가 다르면 같은 코드가 의미까지 보장하지 않는다. 소스별 스키마와 변환 규칙을 버전으로 남긴다."
+      },
+      {
+        "title": "요약",
+        "markdown": "공급자의 형식 차이는 수집 경계에서 정리하되 형식 오류를 빈 결과로 감추지 않는다. 후속 계산은 정규화된 한 가지 행 규약만 소비한다.\n\n**선행 개념:** [Python 딕셔너리: 키 조회, 순회, 갱신과 빈도 집계](/notes/dict-get/) · [Python 문자열 파싱: 분리·변환·오류 경계](/notes/text-methods/)\n\n**관련 문서:** [비용 비교 설계: 연비·주행거리·연간 비용을 월 단위로 환산](/notes/unit-cost/) · [시계열 EDA 설계: 일별 결합 단위와 구성비 효과](/notes/daily-grain/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- TCO Insight에서 이 개념이 나온 배경\n- [연비 파서의 단건 처리](https://github.com/minhyeok328/1st_project/blob/28593ddffa1b47123099827aa4b87ba0ec27a32d/API_Side/CarOil.py)\n- [TCO Insight 프로젝트 자료](https://github.com/minhyeok328/1st_project/blob/28593ddffa1b47123099827aa4b87ba0ec27a32d/API_Side/CarOil.py)"
+      }
+    ],
+    "relatedIds": [
+      "dict-get",
+      "text-methods",
+      "unit-cost",
+      "daily-grain"
+    ],
+    "redirects": [
+      {
+        "id": "csv-headings",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "entity-match",
+    "title": "전시 레코드 병합: 식별 규칙과 회귀 검증",
+    "summary": "전시 제목은 식별자가 아니다. MIGAM은 기관·장소·날짜를 함께 대조하고 병합 결과와 별개로 원본 근거를 남긴다.",
+    "category": "데이터 수집",
+    "topic": "식별과 이력",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "MIGAM · 미감",
+    "documentType": "Engineering",
+    "studyOrder": 22,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**비교 대상.** 제목만 같으면 모두 병합하는 안은 순회전과 재개최를 구분하지 못한다. 모든 행을 따로 두면 같은 행사가 여러 출처에서 중복 노출된다.\n\n**결정.** 정규화된 비교 키가 분명할 때만 합치고 약한 유사는 검토 후보로 보낸다. 한 전시와 여러 원본의 관계를 보존해 나중에 결정을 추적한다.\n\n**검증식.** 같은 행사·다른 출처, 같은 제목·다른 장소, 날짜 충돌, 재수집을 서로 다른 기대값으로 고정한다. 테스트의 기대값을 본 코드로 다시 계산하면 같은 버그가 숨는다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article entity-match`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 전시 식별 키와 복수 출처 보존",
+        "markdown": "수집 행을 (기관, 제목, 장소, 날짜)라는 비교 키와 출처라는 증거로 쪼갠다. 비교 키가 같을 때 새 전시를 만들지 말고 해당 전시가 가진 출처 목록에 하나 더 붙인다.\n\n```python\ndef clean(s):\n    return \" \".join(s.split()).casefold()\n\nrows = [(\"A\", \"빛  산책\", \"동관\", \"04-01\", \"feed-1\"),\n        (\"A\", \"빛 산책\", \"동관\", \"04-01\", \"feed-2\"),\n        (\"A\", \"빛 산책\", \"서관\", \"04-01\", \"feed-3\")]\ngroups = {}\nfor org, title, venue, start, source in rows:\n    key = (org, clean(title), clean(venue), start)\n    groups.setdefault(key, []).append(source)\nfor key, sources in groups.items():\n    print(key[2], \", \".join(sources))\n```\n\n**출력**\n\n```text\n동관 feed-1, feed-2\n서관 feed-3\n```\n\n첫 두 행은 같은 키로 들어가지만 출처는 둘 다 남는다. 세 번째 행은 장소가 달라 별도 전시로 남는다."
+      },
+      {
+        "title": "예제: 병합 기대값의 독립 사례 검사",
+        "markdown": "정답을 코드에서 다시 계산하지 않고 사람이 결정한 기대값을 사례별로 적어 둔다. 테스트는 같은 입력에서 나온 실제 비교가 그 기대값과 일치하는지만 본다.\n\n```python\ndef key(title, venue, day):\n    return (\" \".join(title.split()), venue, day)\nbase = key(\"달 산책\", \"동관\", \"05-01\")\ncases = [((\"달  산책\", \"동관\", \"05-01\"), True),\n         ((\"달 산책\", \"서관\", \"05-01\"), False),\n         ((\"달 산책\", \"동관\", \"05-02\"), False)]\nfor fields, expect in cases:\n    assert (key(*fields) == base) == expect\nprint(f\"{len(cases)}개 경계 확인\")\n```\n\n**출력**\n\n```text\n3개 경계 확인\n```\n\n첫 줄은 허용할 표기 변형, 나머지는 허용하면 안 되는 두 변화다. 장소나 날짜를 키에서 빼면 해당 반례가 즉시 실패한다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**MIGAM · 미감** · MIGAM은 독립 출처를 정규화하고 강한 일치와 검토 후보를 나눈다. 예제는 복합 키의 역할만 보여준다. 실제 병합 후보는 기관·시작일에 더해 종료일도 검사한다. 이 실습의 날짜는 같은 해의 예시다.\n\n**원본에서 확인한 구현.** 실제 `_find_strong_match`는 기관·시작일·종료일로 DB 후보를 좁힌 다음 제목과 장소 비교 키를 확인한다. 수업용 예제는 종료일을 생략했다. 같은 전시를 어떻게 정의했는지가 SQL과 Python 두 군데에 걸쳐 있다.\n\n**MIGAM · 미감** · MIGAM이 여러 기관의 정보를 병합할 때 같은 전시·다른 장소·날짜 차이와 재수집 동작을 나눠 확인한 방법을 축소했다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "장소나 날짜가 빠진 레코드끼리 공란이 같다고 병합하면 안 된다. 유사한 표기는 동일성의 증명이 아니다.\n\n단위 테스트는 DB 제약·동시 수집·원본 파일 포맷까지 검증하지 않는다. 별도로 저장소 통합 테스트와 출처별 실제 입력 점검이 필요하다."
+      },
+      {
+        "title": "요약",
+        "markdown": "같은 전시로 병합하는 조건뿐 아니라 병합하면 안 되는 반례를 정한다. 표시 레코드 하나로 합치더라도 원본 근거는 여러 개로 남긴다.\n\n**선행 개념:** [Python 딕셔너리: 키 조회, 순회, 갱신과 빈도 집계](/notes/dict-get/) · [SQL 관계와 JOIN: 기본키, 외래키, 일치 행](/notes/sql-inner-join/)\n\n**관련 문서:** [수집 저장의 원자성: 원본과 정규화 기록을 한 트랜잭션으로](/notes/atomic-import/) · [비교 상태 설계: 선택 ID와 최신 상세 데이터 분리](/notes/comparison-ids/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- MIGAM · 미감에서 이 개념이 나온 배경\n- [강한 일치 판정 `_find_strong_match`](https://github.com/minhyeok328/MIGAM/blob/e2309289516474d91eefda805b09177c566c721c/backend/data_pipeline/canonicalization.py)\n- [전시 후보 병합 로직](https://github.com/minhyeok328/MIGAM/blob/e2309289516474d91eefda805b09177c566c721c/backend/data_pipeline/canonicalization.py)"
+      }
+    ],
+    "relatedIds": [
+      "dict-get",
+      "sql-inner-join",
+      "atomic-import",
+      "comparison-ids"
+    ],
+    "redirects": [
+      {
+        "id": "coverage-tests",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "release-withdraw",
+    "title": "게시 결과의 수명주기: 버전 확인과 조회 철회",
+    "summary": "원본이 존재하는 것과 지금 공개할 수 있는 것은 다르다. 게시된 버전과 승인 상태를 조회 시점에 확인해야 철회 뒤 오래된 링크가 결과를 다시 노출하지 않는다.",
+    "category": "데이터 수집",
+    "topic": "식별과 이력",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "Loconomy",
+    "documentType": "Engineering",
+    "studyOrder": 23,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**원본 삭제.** 공개를 끄기 위해 자료를 지우면 재현·감사가 어려워진다. 원본 보존 정책과 공개 접근 정책은 따로 정한다.\n\n**상태 전이.** 승인된 버전에서만 결과를 내고 철회되면 과거 커서 역시 이전 승인을 근거로 재사용하지 않는다.\n\n**증거 경계.** 아래 합성 상태의 출력은 정책 예제다. 서울 실자료나 모델 결과를 승인했다거나 운영 환경의 철회가 검증됐다는 기록이 아니다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article release-withdraw`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 철회 뒤 이전 버전 조회",
+        "markdown": "요청의 버전이 현재 게시 버전과 일치하는지 먼저 확인하고, 해당 버전이 여전히 공개 가능한지 본다. 원자료가 저장소에 남아 있는지는 공개 조건과 별개다.\n\n```python\ndef lookup(asked, active, approved):\n    if asked != active:\n        return \"목록을 새로 조회\"\n    if not approved:\n        return \"공개 안 함\"\n    return \"표시 가능\"\n\nfor args in [(\"v1\",\"v1\",True), (\"v1\",\"v1\",False), (\"v1\",\"v2\",True)]:\n    print(lookup(*args))\n```\n\n**출력**\n\n```text\n표시 가능\n공개 안 함\n목록을 새로 조회\n```\n\n둘째 요청은 버전이 같아도 승인이 사라져 차단된다. 셋째는 새 버전이 승인됐어도 예전 커서이므로 새 목록을 요구한다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**Loconomy** · Loconomy의 관측 결과·거래 목록 설계에서 나온 게시 원칙이다. 합성 상태 전이의 예이고 서울 실데이터나 모델 결과의 공개·승인을 뜻하지 않는다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "실제 서비스는 철회 권한·동시 요청·트랜잭션·캐시 무효화도 검증해야 한다. 이 함수만으로 완전한 철회가 증명되지는 않는다."
+      },
+      {
+        "title": "요약",
+        "markdown": "게시 중인 버전만 읽을 수 있게 하면 원본을 지우지 않고도 조회를 철회할 수 있다. 이전 커서를 다시 쓸 때도 현재 상태를 확인한다.\n\n**선행 개념:** [거래 목록 설계: 동률을 보존하는 키셋 페이지네이션](/notes/same-price/) · [관측 시점 설계: 공개 시각과 공간 경계 버전](/notes/forecast-asof/)\n\n**관련 문서:** [리포트 캐시 설계: 세션 경계, 키 구성, 만료](/notes/cache-boundary/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- Loconomy에서 이 개념이 나온 배경\n- [Loconomy 프로젝트 자료](https://github.com/minhyeok328/Loconomy/blob/f711904b837bcd046105fed3706c2793fd7684a0/docs/ml/task-009-evaluation.md)"
+      }
+    ],
+    "relatedIds": [
+      "same-price",
+      "forecast-asof",
+      "cache-boundary"
+    ]
+  },
+  {
+    "id": "array-axes",
+    "title": "NumPy 수치 요약: 축 축소와 히스토그램 경계",
+    "summary": "수치 요약은 무엇을 없애고 무엇을 남길지 정하는 일이다. 2차원 표의 축을 줄이는 것과 값의 범위를 빈 구간으로 나누는 것은 서로 다른 요약이다.",
+    "category": "데이터 분석",
+    "topic": "배열과 분포",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 24,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**축.** shape가 (학생, 과목)이면 axis=0 집계는 학생 축을 제거해 과목별 벡터를 만든다. axis=-1은 마지막 축을 가리킨다.\n\n**구간.** 경계가 n+1개면 빈도는 n개다. 서로 맞닿은 구간에 경계 값을 두 번 넣지 않고 마지막 구간에만 맨 오른쪽 경계를 포함한다.\n\n**해석.** mean은 값의 크기를, histogram은 지정 구간의 관측 수를 보존한다. 지정 범위를 벗어난 표본은 빈도 합계에 포함되지 않을 수 있다.\n\n**예제 환경:** Python 3.12~3.13 + NumPy. `study-lab`에서 `python verify.py --article array-axes`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 집계 후 남는 축",
+        "markdown": "shape는 각 축의 길이다. axis=0을 줄이면 학생 축이 사라져 과목별 값이, axis=1을 줄이면 과목 축이 사라져 학생별 값이 남는다.\n\n```python\nimport numpy as np\na = np.array([[60, 80, 100], [80, 60, 40]])\nprint(a.shape)\nprint(a.mean(axis=0).tolist())\nprint(a.mean(axis=1).tolist())\n```\n\n**출력**\n\n```text\n(2, 3)\n[70.0, 70.0, 70.0]\n[80.0, 60.0]\n```\n\n첫 행 평균은 80이고 둘째는 60이다. 세 과목은 각 열의 두 값을 평균 내면 모두 70이다."
+      },
+      {
+        "title": "예제: 양 끝과 중간 경계의 빈도",
+        "markdown": "히스토그램은 수치의 범위를 겹치지 않는 구간으로 나눠 빈도를 센다. NumPy는 보통 왼쪽을 포함하고 오른쪽을 제외하지만 마지막 구간은 오른쪽 끝도 포함한다.\n\n```python\nimport numpy as np\nvalues = [0, 9, 10, 19, 20]\ncounts, edges = np.histogram(values, bins=[0,10,20])\nprint(edges.tolist())\nprint(counts.tolist())\nprint(sum(counts) == len(values))\n```\n\n**출력**\n\n```text\n[0, 10, 20]\n[2, 3]\nTrue\n```\n\n0·9는 첫 구간이고, 10·19·20은 두 번째 구간이다. 각 막대에 들어간 표본 수의 합은 범위 안 다섯 개와 일치한다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "배열이 (과목, 학생) 순서라면 같은 axis 번호도 다른 의미다. 축 이름과 shape를 먼저 적는다.\n\n이 실습은 막대 높이를 계산하고 그림은 그리지 않는다. 범위나 구간 폭을 바꾸면 인상도 달라지므로 축을 명시한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "결과 배열의 shape와 히스토그램 빈도 합계를 먼저 예상하면 잘못된 축이나 빠진 범위를 숫자만 보고도 찾아낼 수 있다.\n\n**선행 개념:** [Python 리스트: 인덱스, 슬라이스와 변경](/notes/list-index/)\n\n**관련 문서:** [pandas 집계: 결측, 그룹별 행 수와 분모](/notes/frame-group/) · [어텐션 입력과 계산: 토큰 ID, 마스크, Q·K·V](/notes/ids-mask/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [NumPy histogram](https://numpy.org/doc/stable/reference/generated/numpy.histogram.html)"
+      }
+    ],
+    "relatedIds": [
+      "list-index",
+      "frame-group",
+      "ids-mask"
+    ],
+    "redirects": [
+      {
+        "id": "hist-bins",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "frame-group",
+    "title": "pandas 집계: 결측, 그룹별 행 수와 분모",
+    "summary": "DataFrame에서 행 수, 값이 있는 행 수, 값의 합계는 모두 다른 요약이다. 그룹과 열의 결측을 어떻게 처리했는지를 함께 제시해야 수치를 해석할 수 있다.",
+    "category": "데이터 분석",
+    "topic": "표와 집계",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 25,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**분모.** size는 그룹의 행 수, count는 해당 열의 비결측 수다. 0은 유효값이므로 두 경우 모두 셀 수 있다.\n\n**그룹 키.** 값 열의 결측과 그룹 키의 결측은 다르다. 결측 키까지 그룹으로 보려면 groupby의 dropna 정책을 확인한다.\n\n**빈 합계.** 전부 비어 있는 열의 합과 실제 값 0을 구별해야 한다면 sum(min_count=1)처럼 최소 유효 관측 수를 지정한다.\n\n**예제 환경:** Python 3.12~3.13 + pandas. `study-lab`에서 `python verify.py --article frame-group`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 그룹별 수량과 행 수",
+        "markdown": "groupby가 같은 키의 행을 묶는다. agg에서는 열별로 어떤 함수를 적용할지 정할 수 있다. size는 행 수, sum은 수량 합이다.\n\n```python\nimport pandas as pd\ndf = pd.DataFrame({\"region\":[\"동\",\"서\",\"동\"], \"qty\":[2, 4, 3]})\ng = df.groupby(\"region\").agg(orders=(\"qty\",\"size\"), total=(\"qty\",\"sum\"))\nfor region, row in g.iterrows():\n    print(region, row[\"orders\"], row[\"total\"])\n```\n\n**출력**\n\n```text\n동 2 5\n서 1 4\n```\n\n동의 두 행은 한 요약 행으로 바뀌어 주문 2건·수량 5개가 된다. 지역별 합계를 다시 더하면 원본 수량 합과 일치한다."
+      },
+      {
+        "title": "예제: 결측 제외 평균과 유효 관측 수",
+        "markdown": "결측은 값을 모르는 상태이고 0은 관측한 값이다. pandas의 평균은 기본적으로 결측을 제외하므로 전체 행 수와 실제 계산에 쓴 수를 같이 읽는다.\n\n```python\nimport pandas as pd\ns = pd.Series([0, 12, None], dtype=\"Float64\")\nprint(len(s), s.count())\nprint(float(s.mean()))\nprint(float(s.fillna(0).mean()))\n```\n\n**출력**\n\n```text\n3 2\n6.0\n4.0\n```\n\n관측된 두 값만의 평균은 6이다. 결측을 0으로 가정하면 계산 분모까지 3으로 바뀌어 4가 된다."
+      },
+      {
+        "title": "심화 예제: 누락과 실제 합계 0 구분",
+        "markdown": "```python\nimport pandas as pd\ns = pd.Series([None, None], dtype=\"Float64\")\nt = pd.Series([None, 0], dtype=\"Float64\")\nfor x in (s, t):\n    print(len(x), x.count(), pd.isna(x.sum(min_count=1)))\n```\n\n**출력**\n\n```text\n2 0 True\n2 1 False\n```\n\n두 묶음의 행 수는 같지만 두 번째에만 확인된 값이 있다. 최소 관측 수를 1로 두면 첫 합계에는 결측이 남는다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "행 한 개가 주문인지 주문 항목인지 먼저 확인해야 size의 의미가 정해진다.\n\n기본 skipna가 알맞은 정책이라는 뜻은 아니다. 결측 때문에 대표성이 달라질 수 있다."
+      },
+      {
+        "title": "요약",
+        "markdown": "집계표에 전체 행 수와 유효 관측 수를 함께 두면 실제 0과 관측 없음이 같은 숫자로 뭉개지지 않는다.\n\n**선행 개념:** [Python 딕셔너리: 키 조회, 순회, 갱신과 빈도 집계](/notes/dict-get/)\n\n**관련 문서:** [시계열 EDA 설계: 일별 결합 단위와 구성비 효과](/notes/daily-grain/) · [소득 미상 그룹 분석: 결측 처리와 이탈률의 분모](/notes/unknown/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [pandas GroupBy 가이드](https://pandas.pydata.org/docs/user_guide/groupby.html)"
+      }
+    ],
+    "relatedIds": [
+      "dict-get",
+      "daily-grain",
+      "unknown"
+    ],
+    "redirects": [
+      {
+        "id": "frame-missing",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "daily-grain",
+    "title": "시계열 EDA 설계: 일별 결합 단위와 구성비 효과",
+    "summary": "사고 개수와 대기 관측은 원본 한 행의 의미가 다르다. 조인 전에 날짜 단위를 맞추고 집단의 구성비까지 분리해야 평균 차이를 오독하지 않는다.",
+    "category": "데이터 분석",
+    "topic": "관측 단위",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "서울 교통사고·대기 EDA",
+    "documentType": "Engineering",
+    "studyOrder": 26,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**원본에서 바로 조인.** 같은 날짜에 여러 관측소가 있으면 사고 건수가 관측소 수만큼 반복된다. 데이터 행이 늘어나도 실제 사고는 늘지 않았다.\n\n**날짜별 정리 후 조인.** 사고는 날짜별 합, 대기 측정은 뜻에 맞는 일별 대표값을 만든다. 결과의 날짜 수뿐 아니라 사고 합계도 조인 전후에 대조한다.\n\n**구성비.** 평일과 휴일의 비율이 집단마다 다르면 각 층에서의 차이와 전체 차이의 방향이 다를 수 있다. 그룹별 표본 수를 함께 제시하고 인과 해석은 유보한다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article daily-grain`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 관측소 측정값을 날짜별로 결합",
+        "markdown": "날짜를 딕셔너리의 키로, 여러 측정값을 리스트로 둔다. 사고 표를 기준으로 날짜를 순회하면서 그날의 관측값만 평균 낸다. 대기 자료가 없는 날도 사고 기록에는 남긴다.\n\n```python\nfrom collections import defaultdict\nfrom statistics import mean\n\naccidents = {\"월\": 3, \"화\": 1, \"수\": 4}\nair_rows = [(\"월\", 20), (\"월\", 40), (\"화\", 15)]\nair = defaultdict(list)\nfor day, pm in air_rows:\n    air[day].append(pm)\nbad_total = sum(accidents[d] for d, _ in air_rows)\nprint(\"단순 결합\", bad_total)\nfor day, count in accidents.items():\n    pm = mean(air[day]) if day in air else None\n    print(day, count, pm)\n```\n\n**출력**\n\n```text\n단순 결합 7\n월 3 30\n화 1 15\n수 4 None\n```\n\n월요일 3건이 두 번 더해져 7이 나온다. 일별 표에서는 월요일이 한 줄이고 수요일 사고도 남는다. None은 미관측이지 미세먼지가 0이라는 뜻이 아니다."
+      },
+      {
+        "title": "예제: 집단 구성비로 달라지는 전체 평균",
+        "markdown": "전체 평균은 하위 집단 평균의 가중평균이다. 여기서 가중치는 각 집단에 속한 날짜 수라서, 같은 날씨 효과를 놓고도 평일·휴일의 비율만 바뀌면 결과가 움직인다.\n\n```python\nfrom statistics import mean\n\ndays = {\"맑음\": {\"평일\": [8, 8, 8], \"휴일\": [2]},\n        \"비\": {\"평일\": [9], \"휴일\": [3, 3, 3]}}\nfor weather, by_type in days.items():\n    values = sum(by_type.values(), [])\n    print(weather, \"전체\", mean(values), \"평일\", mean(by_type[\"평일\"]),\n          \"휴일\", mean(by_type[\"휴일\"]))\n```\n\n**출력**\n\n```text\n맑음 전체 6.5 평일 8 휴일 2\n비 전체 4.5 평일 9 휴일 3\n```\n\n비가 온 표본에 사고가 적은 휴일이 셋이나 있다. 평일끼리, 휴일끼리 보면 둘 다 비가 온 그룹의 건수가 더 많은데 전체 평균에서는 역전된다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**서울 교통사고·대기 EDA** · 서울 교통사고·대기 EDA처럼 집계 단위가 다른 표를 합칠 때 병합 전후의 날짜 수와 사고 합계를 대조한다.\n\n**원본에서 확인한 구현.** 실습 노트북은 대기 관측을 연·월·일로 묶어 평균을 내고, 교통 표의 사고건수는 같은 날짜 단위로 합산한다. 둘 다 “일별 집계”이지만 써야 하는 집계 함수가 다르다.\n\n**서울 교통사고·대기 EDA** · 교통사고·날씨 EDA에서 함께 변하는 패턴을 해석할 때 쓸 비교법이다. 이 절의 수치는 그 프로젝트가 발견한 효과가 아니라 만든 반례다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "관측소 단순 평균은 예시다. 실제 분석은 측정소 범위, 결측 처리와 대표성을 따로 정해야 한다.\n\n사고 건수만으로 주행거리당 위험을 알 수 없다. 노출량이 없으면 “건수 차이”까지만 말한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "결합 후 사고 총량과 날짜 수를 원본과 대조하고, 전체 평균 옆에 평일·휴일의 구성비를 둔다. 뚜렷한 평균 차이도 날씨의 인과 효과를 직접 보이지 않는다.\n\n**선행 개념:** [pandas 집계: 결측, 그룹별 행 수와 분모](/notes/frame-group/) · [SQL 집계: NULL, COUNT, GROUP BY, HAVING](/notes/sql-aggregate/)\n\n**관련 문서:** [관측 시점 설계: 공개 시각과 공간 경계 버전](/notes/forecast-asof/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- 서울 교통사고·대기 EDA에서 이 개념이 나온 배경"
+      }
+    ],
+    "relatedIds": [
+      "frame-group",
+      "sql-aggregate",
+      "forecast-asof"
+    ],
+    "redirects": [
+      {
+        "id": "weekday-mix",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "forecast-asof",
+    "title": "관측 시점 설계: 공개 시각과 공간 경계 버전",
+    "summary": "분기 코드와 지역 코드가 같더라도 그때 알 수 있던 값이나 집계 범위가 같다고 볼 수 없다. 시간과 경계 버전을 함께 맞춰 비교한다.",
+    "category": "데이터 분석",
+    "topic": "관측 단위",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "Loconomy",
+    "documentType": "Engineering",
+    "studyOrder": 27,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**시간 조건.** 관측 대상 기간과 공개 시각을 나눠 저장한다. 판단 시점 뒤에 정정된 값으로 예전 예측을 평가하면 당시에는 없던 정보를 쓴 셈이다.\n\n**공간 조건.** 동일한 코드라도 경계나 유효 기간이 바뀔 수 있다. 매핑 근거가 없는 버전을 추정으로 이어 붙이지 않는다.\n\n**재현 범위.** 아래 날짜·지역·값은 합성 입력이다. 두 조건이 작동함을 보여 줄 뿐 서울의 실제 경계, 사용 권리, 모델의 일반화를 검증하지 않는다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article forecast-asof`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 판단일에 공개돼 있던 버전 선택",
+        "markdown": "같은 기간의 자료가 여러 번 수정됐다고 보자. 공개 날짜가 판단일 이후인 행을 먼저 버리고, 남은 행을 공개 순서로 덮어쓰면 그 당시에 알던 마지막 값만 남는다.\n\n```python\nfrom datetime import date as D\nrows = [(\"Q1\", D(2024, 6, 5), 80), (\"Q2\", D(2024, 9, 5), 95),\n        (\"Q1\", D(2024, 8, 1), 84)]\nas_of = D(2024, 7, 1)\nknown = {}\nfor period, published, value in sorted(rows, key=lambda r: r[1]):\n    if published <= as_of:\n        known[period] = value\nprint(known)\n```\n\n**출력**\n\n```text\n{'Q1': 80}\n```\n\n7월 1일에는 Q2 값도 8월에 수정된 Q1 값도 몰랐다. 현재 표의 최신값을 통째로 과거에 가져가면 두 종류의 누출이 생긴다."
+      },
+      {
+        "title": "예제: 지역 코드가 같고 버전이 다른 관측",
+        "markdown": "같은 점포 값을 경계 A와 경계 B에 각각 넣는다. 지역 코드가 D로 같아도 포함된 지점 집합이 다르면 산출된 합계는 다른 공간에 대한 답이다.\n\n```python\npoints = {\"P1\": 6, \"P2\": 4, \"P3\": 3}\nboundaries = {\"old\": {\"D\": [\"P1\", \"P2\"]}, \"new\": {\"D\": [\"P1\", \"P3\"]}}\nfor version, zones in boundaries.items():\n    print(version, \"D\", sum(points[p] for p in zones[\"D\"]))\n```\n\n**출력**\n\n```text\nold D 10\nnew D 9\n```\n\n어느 점포 수 하나도 변하지 않았지만 D의 구성 지점이 P2에서 P3로 바뀌자 합계가 감소했다. 이 차이는 영업 변화가 아니다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**Loconomy** · Loconomy는 과거에 알 수 있었던 피처와 최종 검증 구간을 구분한다. 이 예제의 날짜와 값은 합성이며 실제 서울 자료나 보류된 데이터를 읽지 않는다.\n\n**Loconomy** · Loconomy의 서울 상권 자료에서 코드 일치와 당시 집계 경계의 일치를 구분해야 했던 문제다. 위 지점과 값은 실제 행정동이 아니라 작은 반례다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "공개일을 확인하지 못했으면 지연을 가정했다고 표시해야 한다. 같은 분기 코드만으로 버전이나 공간 경계가 같다고 볼 수 없다.\n\n경계 버전·적용 분기·재집계 여부를 확인하지 못하면 교차 비교를 보류한다. 예제가 서울 원자료의 게시 근거를 제공하지 않는다."
+      },
+      {
+        "title": "요약",
+        "markdown": "기간·지역 키가 맞더라도 공개 시각과 경계 버전이 맞지 않으면 같은 관측으로 쓸 수 없다. 불명확한 버전은 억지로 합치지 않는다.\n\n**선행 개념:** [시계열 EDA 설계: 일별 결합 단위와 구성비 효과](/notes/daily-grain/) · [교차 검증: 훈련·검증 인덱스와 독립 단위](/notes/fold-split/)\n\n**관련 문서:** [게시 결과의 수명주기: 버전 확인과 조회 철회](/notes/release-withdraw/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- Loconomy에서 이 개념이 나온 배경\n- [시점·분할·평가 조건](https://github.com/minhyeok328/Loconomy/blob/f711904b837bcd046105fed3706c2793fd7684a0/docs/ml/task-009-evaluation.md)\n- [공간 자료별 적용 범위 검증](https://github.com/minhyeok328/Loconomy/blob/f711904b837bcd046105fed3706c2793fd7684a0/docs/data/spatial-population-evidence.md)"
+      }
+    ],
+    "relatedIds": [
+      "daily-grain",
+      "fold-split",
+      "release-withdraw"
+    ],
+    "redirects": [
+      {
+        "id": "boundary-version",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "interval-overlap",
+    "title": "기간 검색 설계: 전시 구간과 조회 구간의 교집합",
+    "summary": "전시가 조회 기간에 하루라도 열리는지 판단하려면 시작일이 안에 있는지만 보면 안 된다. 범위를 완전히 감싸는 전시도 결과에 포함돼야 한다.",
+    "category": "데이터 분석",
+    "topic": "시간과 단위",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "MIGAM · 미감",
+    "documentType": "Engineering",
+    "studyOrder": 28,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**닫힌 구간.** 날짜 단위 양끝 포함이면 max(두 시작일) ≤ min(두 종료일)이 겹침 조건이다. 경계가 같은 하루도 포함된다.\n\n**반열린 구간.** 종료 시각을 포함하지 않는 예약 슬롯이라면 등호를 빼야 한다. 날짜와 타임스탬프 규약을 그대로 섞으면 마지막 날이 사라진다.\n\n**운영 판단.** 기간 조건의 통과는 실제 개관 시간·휴관일·예약 가능의 증거가 아니다. 확인된 필드만 안내하고 나머지는 별도 출처에 맡긴다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article interval-overlap`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 조회 구간과 겹치는 날짜",
+        "markdown": "완전히 끝난 전시와 아직 시작하지 않은 전시만 제외해 보자. 이 둘의 나머지가 추천 기간과 하루 이상 겹치는 전시다. 날짜를 문자열보다 date로 비교하면 연도·월 경계를 해석하기 쉽다.\n\n```python\nfrom datetime import date as D\nwindow = (D(2026, 4, 7), D(2026, 4, 12))\nshows = [(\"지난 전시\", 1, 6), (\"오늘까지\", 1, 7), (\"다음 주\", 13, 18)]\nfor title, first, last in shows:\n    overlaps = D(2026, 4, first) <= window[1] and window[0] <= D(2026, 4, last)\n    print(title, overlaps)\n```\n\n**출력**\n\n```text\n지난 전시 False\n오늘까지 True\n다음 주 False\n```\n\n7일 폐막 전시는 검색 기간과 하루가 겹친다. 전시 시작일이 검색 기간 안에 있어야 한다는 식으로는 이 후보를 놓친다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**MIGAM · 미감** · MIGAM은 기간이 맞는 전시 후보와 실제 개관·예약 가능 여부를 구분해 안내한다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "기간 중이라는 사실이 오늘 개관하거나 표가 남았다는 증거는 아니다. 휴관일·운영시간·예약 상태는 별도다."
+      },
+      {
+        "title": "요약",
+        "markdown": "양끝을 포함하는 날짜 구간에서는 끝나는 날과 시작하는 날이 같아도 교집합이 있다. 이 규약과 실제 운영 가능성은 서로 다른 필드다.\n\n**선행 개념:** [Python 조건과 반복: 통과 판정, 순번, 누적](/notes/conditions-loops/)\n\n**관련 문서:** [비교 상태 설계: 선택 ID와 최신 상세 데이터 분리](/notes/comparison-ids/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- MIGAM · 미감에서 이 개념이 나온 배경\n- [전시 추천 로직](https://github.com/minhyeok328/MIGAM/blob/e2309289516474d91eefda805b09177c566c721c/backend/apps/discovery/recommendation.py)"
+      }
+    ],
+    "relatedIds": [
+      "conditions-loops",
+      "comparison-ids"
+    ]
+  },
+  {
+    "id": "unit-cost",
+    "title": "비용 비교 설계: 연비·주행거리·연간 비용을 월 단위로 환산",
+    "summary": "서로 다른 단위를 먼저 합치면 계산식이 맞아 보여도 결과의 뜻이 없다. TCO 비교에서는 각 항목을 원/월로 바꾼 뒤 합산한다.",
+    "category": "데이터 분석",
+    "topic": "시간과 단위",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "TCO Insight",
+    "documentType": "Engineering",
+    "studyOrder": 29,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**가변비.** km/월을 km/L로 나누면 L/월이 되고 여기에 원/L를 곱하면 원/월이다. 단위 소거를 적으면 곱셈과 나눗셈의 방향이 보인다.\n\n**고정비.** 연간 금액은 월로 환산한 뒤 더한다. 연간 납부액을 12로 나눈 비교값은 실제 월별 현금 흐름과 다르다.\n\n**검증 기준.** 연비가 0이거나 값이 없으면 무한대 또는 0으로 숨기지 않는다. 같은 거리·같은 단가를 고정해야 차종 간 비교가 가능하다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article unit-cost`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 월 연료비 및 고정비 계산",
+        "markdown": "주행거리 → 연료 소모량 → 월 연료비 순으로 단위를 한 번씩 바꾼다. 연 단위 세금이나 고정비는 별도 갈래에서 12로 나누고, 양쪽의 단위가 원/월이 된 시점에 더한다.\n\n```python\nfrom decimal import Decimal as D\n\nkm, efficiency, price = D(\"900\"), D(\"12\"), D(\"1800\")\nannual_fee = D(\"240000\")\nassert efficiency > 0\nfuel = km / efficiency * price\nmonthly = fuel + annual_fee / 12\nprint(f\"연료비 {fuel:,.0f}원 / 월 비교액 {monthly:,.0f}원\")\n```\n\n**출력**\n\n```text\n연료비 135,000원 / 월 비교액 155,000원\n```\n\n900/12는 75L다. 연간 비용은 월 20,000원으로 바뀐 뒤에야 연료비와 더할 수 있다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**TCO Insight** · TCO 팀은 서로 다른 주기의 비용을 월 기준으로 비교했다. 이 식은 월 연료비와 가상 고정비 두 항목만 계산한다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "보험·금융·운행 습관을 계산하지 않았다. 결과 이름을 실제 총소유비용이라고 붙이면 계산보다 큰 주장이 된다. assert는 실행 옵션에 따라 꺼질 수 있으므로 외부 입력 검증에는 명시적인 예외를 쓴다."
+      },
+      {
+        "title": "요약",
+        "markdown": "원/월로 환산되기 전에는 비용을 더하지 않는다. 고정비를 월 단위로 나눈 값과 실제 해당 월 지출은 같은 지표가 아니다.\n\n**선행 개념:** [Python 표현식과 값: 출력, 자료형, 산술 연산](/notes/first-print/)\n\n**관련 문서:** [기준 차량 보존: 가격 누락을 표현하는 LEFT JOIN](/notes/left-join/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- TCO Insight에서 이 개념이 나온 배경\n- [팀 README의 비용 계산 범위](https://github.com/minhyeok328/1st_project/blob/28593ddffa1b47123099827aa4b87ba0ec27a32d/README.md)"
+      }
+    ],
+    "relatedIds": [
+      "first-print",
+      "left-join"
+    ]
+  },
+  {
+    "id": "baseline-mae",
+    "title": "회귀 평가: 고정 기준선과 평균 절대 오차",
+    "summary": "모델이 쓸모 있는지를 알려면 단순한 기준 예측과 같은 표본에서 비교해야 한다. MAE는 예측이 평균적으로 얼마만큼 빗나갔는지 원 단위로 보여 준다.",
+    "category": "머신러닝",
+    "topic": "평가와 분할",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 30,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**정의.** 각 행의 절대 오차를 더해 평가 행 수로 나눈다. 양·음 오차가 서로 상쇄되지 않는다.\n\n**기준선.** 평균은 설정하기 쉬운 상수 예측이지 절대 오차를 최소화하는 유일한 상수가 아니다. 절대 오차 기준의 최적 상수에는 중앙값이 해당한다.\n\n**비교.** 학습 자료에서만 상수와 변환을 정한다. 더 어려운 행에 답하지 않은 모델을 같은 분모처럼 비교하면 안 된다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article baseline-mae`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 상수 기준선과 예측 오차 비교",
+        "markdown": "각 예측과 실제값의 차이에서 부호를 없앤 뒤 평균 내면 MAE가 된다. 같은 대상·같은 단위에 대해 기준선과 후보의 오차를 비교한다.\n\n```python\nfrom statistics import mean\nactual = [10, 12, 14]\nbaseline = [10, 10, 10]\ncandidate = [9, 13, 13]\nfor pred in (baseline, candidate):\n    errors = [abs(p-a) for p,a in zip(pred, actual, strict=True)]\n    print(errors, mean(errors))\n```\n\n**출력**\n\n```text\n[0, 2, 4] 2\n[1, 1, 1] 1\n```\n\n기준선은 첫 값 하나를 정확히 맞혔지만 큰 오차가 남았다. MAE가 2에서 1로 줄었다."
+      },
+      {
+        "title": "심화 예제: 평균과 중앙값 상수의 절대 오차",
+        "markdown": "```python\nfrom statistics import mean, median\ntrain = [0, 0, 9]\nfor name, value in ((\"평균\", mean(train)), (\"중앙값\", median(train))):\n    print(name, value, sum(abs(y-value) for y in train) / len(train))\n```\n\n**출력**\n\n```text\n평균 3 4.0\n중앙값 0 3.0\n```\n\n목표가 절대 오차의 합이라면 큰 값 하나에 덜 끌리는 중앙값 기준선이 이 자료에서 유리하다. 동일한 학습 자료에서 계산한 예시이지 새 자료에서의 성능 비교는 아니다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "평균 오차만으로 최악의 오차나 새 시기의 성능을 설명하지 못한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "비교는 같은 행, 같은 목표값, 같은 단위에서만 의미가 있다. 기준선을 어디에서 학습했고 한 행당 얼마가 빗나갔는지 함께 쓴다.\n\n**선행 개념:** [Python 표현식과 값: 출력, 자료형, 산술 연산](/notes/first-print/)\n\n**관련 문서:** [선택적 예측 평가: 발행률과 고정 경보 예산](/notes/coverage/) · [교차 검증: 훈련·검증 인덱스와 독립 단위](/notes/fold-split/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [scikit-learn 평균 절대 오차](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_absolute_error.html)"
+      }
+    ],
+    "relatedIds": [
+      "first-print",
+      "coverage",
+      "fold-split"
+    ]
+  },
+  {
+    "id": "fold-split",
+    "title": "교차 검증: 훈련·검증 인덱스와 독립 단위",
+    "summary": "교차 검증은 검증 역할을 여러 묶음에 차례로 맡긴다. 각 반복에서 모델과 전처리를 새로 적합해야 보지 않은 자료에 대한 오차를 추정할 수 있다.",
+    "category": "머신러닝",
+    "topic": "평가와 분할",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 31,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**분할 규칙.** 일반적인 K-fold에서 각 행은 한 번 검증에 사용된다. 반복마다 검증 인덱스와 학습 인덱스의 교집합은 비어야 한다.\n\n**교차 누수.** 같은 사람의 행, 같은 문서의 중복 조각이 양쪽에 들어가면 인덱스가 달라도 독립이 아니다. 그룹 분할이 필요한 이유다.\n\n**시간.** 미래 관측을 과거 예측의 학습에 쓰면 배포 상황과 달라진다. 시계열은 무작위 교차 검증의 단순 대체 대상이 아니다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article fold-split`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 각 fold의 훈련·검증 교집합",
+        "markdown": "각 fold에서 학습과 검증이 겹치지 않게 하고, 모든 표본이 한 번씩 검증 대상이 되도록 묶음을 교대한다. 작은 인덱스 예제로 먼저 분할 그 자체를 확인한다.\n\n```python\nids = list(range(6))\nfolds = [ids[i::3] for i in range(3)]\ntested = []\nfor test in folds:\n    train = [i for i in ids if i not in test]\n    assert not set(train) & set(test)\n    tested.extend(test)\n    print(test)\nprint(sorted(tested) == ids)\n```\n\n**출력**\n\n```text\n[0, 3]\n[1, 4]\n[2, 5]\nTrue\n```\n\n매번 두 개가 검증에 남고, 세 번이 끝나면 여섯 ID가 한 번씩 포함된다. 여기서는 모델을 학습하지 않고 나누는 규칙만 시험했다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "시계열 자료에는 미래 행이 학습으로 들어가지 않는 시간 분할이 필요하다."
+      },
+      {
+        "title": "요약",
+        "markdown": "인덱스 교집합이 비어 있는 것은 최소 조건이다. 배포에서 처음 만날 사람이든 미래 기간이든 그 독립 단위를 검증 분할에도 반영한다.\n\n**선행 개념:** [Python 리스트: 인덱스, 슬라이스와 변경](/notes/list-index/)\n\n**관련 문서:** [HAR 평가 설계: 사람 단위 분할과 훈련 전용 전처리](/notes/subject-split/) · [관측 시점 설계: 공개 시각과 공간 경계 버전](/notes/forecast-asof/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [scikit-learn 교차 검증](https://scikit-learn.org/stable/modules/cross_validation.html)"
+      }
+    ],
+    "relatedIds": [
+      "list-index",
+      "subject-split",
+      "forecast-asof"
+    ]
+  },
+  {
+    "id": "subject-split",
+    "title": "HAR 평가 설계: 사람 단위 분할과 훈련 전용 전처리",
+    "summary": "센서 행의 중복과 전처리 통계의 공유는 서로 다른 누수 경로다. 사람 단위로 분리한 뒤 훈련 묶음에서만 변환 기준을 학습한다.",
+    "category": "머신러닝",
+    "topic": "평가와 분할",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "HAR · 센서 행동 분류",
+    "documentType": "Engineering",
+    "studyOrder": 32,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**행 분할.** 측정 구간이 다르더라도 같은 사람의 패턴이 학습·검증 양쪽에 남는다. 새 사람에 대한 평가라면 ID의 교집합이 없는지 확인한다.\n\n**전처리.** 검증 최댓값까지 포함해 스케일을 정하면 학습 입력의 표현이 검증 자료에 따라 바뀐다. 검증에는 이미 정한 기준의 transform만 적용한다.\n\n**극단값.** 학습 범위를 벗어난 검증값이 정규화 후 1을 넘어도 계산 오류는 아니다. 클리핑은 검증 결과를 보고 택할 편의가 아니라 배포 전에 정할 정책이다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article subject-split`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 훈련·검증 사람 ID 교집합 검사",
+        "markdown": "두 묶음이 독립인지 확인할 때는 행 번호가 아니라 사람 ID의 집합을 교차한다. 교집합에 값이 있으면 모델은 이미 본 사람의 다른 구간에서 평가받는 셈이다.\n\n```python\nsamples = [(\"A\", \"walk\"), (\"A\", \"sit\"), (\"B\", \"walk\"), (\"B\", \"sit\")]\ndef people(part):\n    return {p for p, label in part}\nodd, even = samples[::2], samples[1::2]\nprint(\"행 분할 겹침\", sorted(people(odd) & people(even)))\ntrain = [row for row in samples if row[0] == \"A\"]\ntest = [row for row in samples if row[0] != \"A\"]\nprint(\"사람 분할 겹침\", sorted(people(train) & people(test)))\n```\n\n**출력**\n\n```text\n행 분할 겹침 ['A', 'B']\n사람 분할 겹침 []\n```\n\n첫 분할은 서로 다른 행을 썼지만 두 사람의 측정 습관이 양쪽에 섞였다. 두 번째는 시험 사람 전체가 학습 밖에 있다."
+      },
+      {
+        "title": "예제: 훈련 자료 범위로만 값 변환",
+        "markdown": "변환 자체는 (값−최솟값)/(최댓값−최솟값)이다. 중요한 선택은 두 통계를 어느 행에서 구했는가다. 기준을 미리 고정하면 나중 표본이 달라져도 학습 행의 표현은 변하지 않는다.\n\n```python\ntrain = [0, 10]\ntest = [20]\ndef scale(xs, reference):\n    lo, hi = min(reference), max(reference)\n    return [(x-lo)/(hi-lo) for x in xs]\nprint(\"학습 기준\", scale(train, train), scale(test, train))\nprint(\"전체 기준\", scale(train, train + test), scale(test, train + test))\n```\n\n**출력**\n\n```text\n학습 기준 [0.0, 1.0] [2.0]\n전체 기준 [0.0, 0.5] [1.0]\n```\n\n첫 줄에서 시험값 2는 오류가 아니다. 학습 범위를 넘어섰다는 신호다. 두 번째 줄에서는 시험값 20이 학습값 10의 표현까지 바꿨다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**HAR · 센서 행동 분류** · HAR 실습의 데이터에는 subject와 Activity가 있고 subject 포함·제외 버전 및 그룹 분할을 검토한 노트북이 있다. 이 예제는 모델 점수가 아니라 분할 차이를 시험한다.\n\n**원본에서 확인한 구현.** 행동 분류 실습에는 `TARGET = \"Activity\"`와 `GROUP_COL = \"subject\"`를 나눈 버전과 subject를 포함해 비교한 버전이 있다. 어떤 평가 질문을 택하는지에 따라 입력에서 뺄 열이 결정된다.\n\n**HAR · 센서 행동 분류** · HAR처럼 센서 축의 크기가 다른 입력에서 전처리를 비교할 때의 재현 원칙이다. 실제 노트북 전체의 재학습이나 성능 재현은 아니다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "사람 수가 적으면 이 분할 하나의 점수를 일반화하기 어렵다. 클래스 분포와 사람별 결과를 같이 본다.\n\n모든 학습값이 같으면 분모가 0이다. 실제 변환기는 상수 특성 정책도 정해야 한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "사람 단위 분할과 훈련 전용 통계는 별도의 검수 항목이다. 둘 중 하나만 맞아도 나머지 경로에서 정보가 새어 들어갈 수 있다.\n\n**선행 개념:** [교차 검증: 훈련·검증 인덱스와 독립 단위](/notes/fold-split/) · [NumPy 수치 요약: 축 축소와 히스토그램 경계](/notes/array-axes/)\n\n**관련 문서:** [분류 결과 해석: 혼동행렬, 재현율과 임계값](/notes/activity-confusion/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- HAR · 센서 행동 분류에서 이 개념이 나온 배경"
+      }
+    ],
+    "relatedIds": [
+      "fold-split",
+      "array-axes",
+      "activity-confusion"
+    ],
+    "redirects": [
+      {
+        "id": "train-scale",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "kmeans-step",
+    "title": "K-means: 중심 할당과 평균 갱신",
+    "summary": "K-means는 가장 가까운 중심을 선택한 뒤 같은 그룹의 평균으로 중심을 바꾸는 두 단계를 번갈아 반복한다. 라벨의 번호 자체에는 순서가 없다.",
+    "category": "머신러닝",
+    "topic": "모델 원리",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 33,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**목적.** 군집 중심과 점 사이의 제곱 거리 합을 줄인다. 각 점이 더 가까운 중심을 고르는 단계에서는 중심을 움직이지 않는다.\n\n**갱신.** 할당을 고정했을 때 제곱 거리 합을 최소화하는 중심은 그룹 평균이다. 빈 그룹은 평균이 정의되지 않아 별도 규칙이 필요하다.\n\n**한계.** 초기값과 특성 스케일에 민감하다. 번호가 바뀐 것을 군집 품질이 달라졌다는 증거로 읽지 않는다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article kmeans-step`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 가까운 중심 배정 후 평균 갱신",
+        "markdown": "K-means의 두 단계를 분리한다. 각 점을 가장 가까운 중심에 배정한 뒤 각 그룹의 평균으로 중심을 새로 정한다.\n\n```python\nfrom statistics import mean\nx = [1, 2, 8, 9]\ncentres = [0, 10]\ngroups = [[] for _ in centres]\nfor point in x:\n    i = min(range(len(centres)), key=lambda j: abs(point-centres[j]))\n    groups[i].append(point)\nprint(groups)\nprint([mean(group) for group in groups])\n```\n\n**출력**\n\n```text\n[[1, 2], [8, 9]]\n[1.5, 8.5]\n```\n\n1과 2는 0 쪽이, 8과 9는 10 쪽이 가까웠다. 중심을 각각 1.5와 8.5로 옮기면 자기 그룹의 중심을 더 잘 대표한다."
+      },
+      {
+        "title": "심화 예제: 중심과 거리가 같은 점 및 비어 있는 군집",
+        "markdown": "```python\npoints, centers = [0, 1, 2], [0, 2, 10]\ngroups = [[] for _ in centers]\nfor point in points:\n    i = min(range(len(centers)), key=lambda j: (abs(point-centers[j]), j))\n    groups[i].append(point)\nupdated = [sum(g)/len(g) if g else c for c, g in zip(centers, groups)]\nprint(groups)\nprint(updated)\n```\n\n**출력**\n\n```text\n[[0, 1], [2], []]\n[0.5, 2.0, 10]\n```\n\n점 1은 두 중심과 거리가 같아 예제에서는 작은 인덱스를 택한다. 비어 있는 세 번째 군집은 기존 중심을 유지했다. 재초기화도 가능한 정책이므로 구현을 비교할 때 규칙을 명시한다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "한 번의 갱신만 보여준다. 빈 군집, 초기화, 종료 조건과 변수별 척도는 실제 구현에서 따로 다룬다."
+      },
+      {
+        "title": "요약",
+        "markdown": "한 반복의 결과를 해석하려면 고정된 중심에 대한 할당과 고정된 할당에 대한 평균 갱신을 따로 점검한다.\n\n**선행 개념:** [NumPy 수치 요약: 축 축소와 히스토그램 경계](/notes/array-axes/)\n\n**관련 문서:** [회귀 평가: 고정 기준선과 평균 절대 오차](/notes/baseline-mae/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [scikit-learn K-means](https://scikit-learn.org/stable/modules/clustering.html#k-means)"
+      }
+    ],
+    "relatedIds": [
+      "array-axes",
+      "baseline-mae"
+    ]
+  },
+  {
+    "id": "activity-confusion",
+    "title": "분류 결과 해석: 혼동행렬, 재현율과 임계값",
+    "summary": "혼동행렬의 행·열과 분모를 명시해야 어떤 종류의 실수를 얼마나 하는지 알 수 있다. 연속 점수를 이진 결정으로 바꾸는 임계값은 그 행렬 자체를 바꾼다.",
+    "category": "머신러닝",
+    "topic": "평가와 의사결정",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 34,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**클래스별 질문.** 실제 해당 클래스 중 얼마나 잡았는지가 재현율이고 해당 클래스로 분류된 것 중 얼마나 맞는지가 정밀도다. 분모가 0인 지표의 표시 규약을 정한다.\n\n**임계값.** 같은 점수에서 경계를 낮추면 선택 집합은 커진다. 참양성 수가 줄지는 않지만 정밀도가 반드시 좋아지지는 않는다.\n\n**비교 범위.** HAR의 여러 행동 간 혼동과 카드 이탈의 이진 경보는 다른 과제다. 아래 두 표는 원 프로젝트의 결과를 하나로 합친 표가 아니다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article activity-confusion`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 행동별 혼동행렬과 재현율",
+        "markdown": "(실제값, 예측값) 쌍으로 표를 만든다. 대각선은 적중, 대각선 밖은 오분류다. 같은 실제값을 가진 행의 합으로 대각선 칸을 나누면 그 행동만의 재현율이다.\n\n```python\nfrom collections import Counter\npairs = [(\"걷기\",\"걷기\")]*5 + [(\"앉기\",\"서기\"),(\"앉기\",\"앉기\"),(\"서기\",\"서기\")]\ntable = Counter(pairs)\nfor actual in (\"걷기\",\"앉기\",\"서기\"):\n    attempts = sum(n for (a,p),n in table.items() if a == actual)\n    print(actual, f\"{table[actual,actual]}/{attempts}\")\nprint(\"앉기→서기\", table[\"앉기\",\"서기\"])\n```\n\n**출력**\n\n```text\n걷기 5/5\n앉기 1/2\n서기 1/1\n앉기→서기 1\n```\n\n전체 7/8 정답이어도 앉기는 절반만 맞았다. 행의 합은 해당 행동이 실제로 나온 횟수다."
+      },
+      {
+        "title": "예제: 임계값에 따른 경보와 적중",
+        "markdown": "점수 이상인 사례만 모으면 알림 목록이 된다. 맞힌 수는 이 목록 안의 실제 이탈 수다. 이 수를 알림 수로 나눌 때와 전체 이탈 수로 나눌 때 답하는 질문이 다르다.\n\n```python\nrows = [(0.90, 1), (0.80, 0), (0.55, 1), (0.20, 0), (0.10, 0)]\nfor threshold in (0.85, 0.50):\n    alerts = [y for score, y in rows if score >= threshold]\n    tp = sum(alerts)\n    print(threshold, \"알림\", len(alerts), \"precision\", f\"{tp/len(alerts):.2f}\",\n          \"recall\", f\"{tp/sum(y for _, y in rows):.2f}\")\n```\n\n**출력**\n\n```text\n0.85 알림 1 precision 1.00 recall 0.50\n0.5 알림 3 precision 0.67 recall 1.00\n```\n\n0.85 이상으로 고르면 한 명만 골라 맞히지만 실제 두 명 중 한 명을 놓친다. 0.50에서는 둘 다 찾지만 비이탈 고객까지 한 명 포함한다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**HAR · 센서 행동 분류** · HAR 행동 분류에서 모델 비교 뒤 어느 활동이 헷갈리는지 살펴보는 방법이다. 이 여덟 행은 원 노트북의 예측 결과가 아니다.\n\n**신용카드 고객 이탈** · 카드 이탈처럼 양성이 소수인 팀 분류 과제의 결과를 운영 관점에서 읽는 예제다. 예시 점수와 임계값은 실제 금융 정책이 아니다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "표본이 하나인 행동의 100%는 강한 근거가 아니다. 독립된 사람·행동별 표본 수와 함께 읽는다.\n\n평가 데이터로 가장 예쁜 임계값을 고른 뒤 같은 데이터로 성능을 보고하면 안 된다. 경보가 없으면 precision의 분모 처리도 명시한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "‘실제 이탈 중 잡은 비율’과 ‘알린 고객 중 맞은 비율’을 분리해 읽는다. 모델마다 비교할 클래스, 임계값, 평가 행을 먼저 고정한다.\n\n**선행 개념:** [Python 조건과 반복: 통과 판정, 순번, 누적](/notes/conditions-loops/)\n\n**관련 문서:** [선택적 예측 평가: 발행률과 고정 경보 예산](/notes/coverage/) · [소득 미상 그룹 분석: 결측 처리와 이탈률의 분모](/notes/unknown/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- HAR · 센서 행동 분류에서 이 개념이 나온 배경\n- 신용카드 고객 이탈에서 이 개념이 나온 배경\n- [신용카드 고객 이탈 프로젝트 자료](https://github.com/minhyeok328/2nd_project/blob/51206d6dd6bc1670902bb8f3dbb85b3718ee5a76/README.md)"
+      }
+    ],
+    "relatedIds": [
+      "conditions-loops",
+      "coverage",
+      "unknown"
+    ],
+    "redirects": [
+      {
+        "id": "threshold",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "coverage",
+    "title": "선택적 예측 평가: 발행률과 고정 경보 예산",
+    "summary": "답을 낸 행만의 점수가 높아도 전체 대상 중 도달한 비율은 낮을 수 있다. 두 정책을 비교할 때에는 적격 집합과 허용 경보 수를 먼저 고정한다.",
+    "category": "머신러닝",
+    "topic": "평가와 의사결정",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Engineering",
+    "studyOrder": 35,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**세 분모.** 적격 N, 발행 K, 적중 H를 기록하면 조건부 적중 H/K, 발행률 K/N, 전체 적중 H/N을 분리할 수 있다. K=0일 때 조건부 적중률은 0으로 꾸며 내지 않는다.\n\n**고정 예산.** 같은 상위 k건을 선택해 맞힌 수를 비교한다. 동점 처리, 결과 미확인 표본, 같은 대상을 여러 번 세는 단위를 고정하지 않으면 순위 차이를 과대평가한다.\n\n**한계.** 특정 분기나 예산에서 우세해도 모든 예산과 시기에 우세하다는 뜻은 아니다. 교육용 값은 서비스 알림 기준이나 승인된 예측 근거가 아니다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article coverage`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 발행률과 조건부·전체 적중률",
+        "markdown": "먼저 적격 대상 수, 답을 낸 수, 허용 오차 안에 든 수를 각각 센다. 조건부 적중률 × 발행률 = 전체 적중 비율이라는 관계도 같은 대상과 기준을 쓸 때에만 성립한다.\n\n```python\nerrors = [0.05, 0.10, 0.30, None, None]\nissued = [e for e in errors if e is not None]\nhits = sum(e <= 0.20 for e in issued)\nfor name, n, d in [(\"조건부 적중\", hits, len(issued)),\n                   (\"발행률\", len(issued), len(errors)),\n                   (\"전체 중 적중\", hits, len(errors))]:\n    print(name, f\"{n}/{d} = {n/d:.0%}\")\n```\n\n**출력**\n\n```text\n조건부 적중 2/3 = 67%\n발행률 3/5 = 60%\n전체 중 적중 2/5 = 40%\n```\n\n두 건을 맞힌 사실은 하나지만 질문에 따라 분모가 3 또는 5다. 답하지 않은 두 건은 성공도 실패도 임의로 채우지 않았다."
+      },
+      {
+        "title": "예제: 동일한 상위 건수에서 비교",
+        "markdown": "기준 규칙과 후보 모델에 같은 정답 표와 같은 상위 k를 제공한다. 점수의 절댓값보다 순위를 비교하고, 동점에서 순서가 뒤바뀌지 않도록 ID를 보조 기준으로 쓴다.\n\n```python\nlabels = {\"A\": 1, \"B\": 0, \"C\": 1, \"D\": 0}\nranks = {\"기준\": {\"A\": .9, \"B\": .8, \"C\": .6, \"D\": .1},\n         \"후보\": {\"C\": .9, \"B\": .8, \"A\": .7, \"D\": .1}}\nfor k in (1, 2, 3):\n    for name, scores in ranks.items():\n        chosen = sorted(scores, key=lambda a: (-scores[a], a))[:k]\n        print(k, name, \"\".join(chosen), sum(labels[a] for a in chosen))\n```\n\n**출력**\n\n```text\n1 기준 A 1\n1 후보 C 1\n2 기준 AB 1\n2 후보 CB 1\n3 기준 ABC 2\n3 후보 CBA 2\n```\n\nA와 C는 모두 실제 양성이다. 모델들이 다른 사람을 고르더라도 이 작은 표에서는 같은 예산마다 적중 수가 같다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**Loconomy** · Loconomy의 비교 거래 후보처럼 적합한 사례가 있을 때만 계산 가능한 분석에서 발행 범위를 함께 보고한다. 프로젝트 승인 결과를 재현하는 숫자는 아니다.\n\n**신용카드 고객 이탈** · 카드 이탈의 상담 대상이나 Loconomy의 상권 경보처럼 대응 자원이 제한된 결과를 읽을 때의 비교법이다. 숫자는 두 프로젝트의 실측치가 아니다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "실제값이 아직 없는 사례는 평가 불가능한 집단이다. 미발행·미검증·오답은 서로 다른 상태로 남긴다.\n\n예산을 사후 선택하면 결론도 바뀔 수 있다. 별도 시기·집단에서 재현하고 선택이 달라진 개별 사례도 확인한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "H/K만 보고 좋은 정책을 고르면 K가 줄어든 효과를 놓친다. 발행 범위와 경보 예산을 고정해 같은 대상을 얼마나 실제로 맞혔는지 함께 본다.\n\n**선행 개념:** [회귀 평가: 고정 기준선과 평균 절대 오차](/notes/baseline-mae/) · [분류 결과 해석: 혼동행렬, 재현율과 임계값](/notes/activity-confusion/)\n\n**관련 문서:** [관측 시점 설계: 공개 시각과 공간 경계 버전](/notes/forecast-asof/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- Loconomy에서 이 개념이 나온 배경\n- [Loconomy 프로젝트 자료](https://github.com/minhyeok328/Loconomy/blob/f711904b837bcd046105fed3706c2793fd7684a0/docs/ml/task-009-evaluation.md)\n- 신용카드 고객 이탈에서 이 개념이 나온 배경\n- [신용카드 고객 이탈 프로젝트 자료](https://github.com/minhyeok328/2nd_project/blob/51206d6dd6bc1670902bb8f3dbb85b3718ee5a76/README.md)"
+      }
+    ],
+    "relatedIds": [
+      "baseline-mae",
+      "activity-confusion",
+      "forecast-asof"
+    ],
+    "redirects": [
+      {
+        "id": "same-budget",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "unknown",
+    "title": "소득 미상 그룹 분석: 결측 처리와 이탈률의 분모",
+    "summary": "Unknown은 소득이 낮다는 값도 무작위로 빠졌다는 증거도 아니다. 먼저 미상 여부별 크기와 이탈률을 분리해야 삭제·대체가 무엇을 바꾸는지 보인다.",
+    "category": "머신러닝",
+    "topic": "데이터 품질",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "신용카드 고객 이탈",
+    "documentType": "Engineering",
+    "studyOrder": 36,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**제거.** 완전 관측 행만 남기면 알려진 그룹에서의 이탈률이 된다. 전체 고객에 관한 추정치와 분모가 달라진다.\n\n**구분 유지.** Unknown을 독립 범주로 나타내면 분포를 보존하지만 원래 소득을 알아낸 것은 아니다. 추정으로 채운 값에는 원래 결측 여부도 남긴다.\n\n**비교.** 대체 모델의 적합과 평가를 분리하고 실제 미상 집단의 분포 차이를 확인한다. 팀 실험을 운영 데이터의 전량 대체로 해석하지 않는다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article unknown`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 미상과 알려진 그룹의 분모",
+        "markdown": "같은 입력을 전체·알려짐·미상의 세 묶음으로 다시 읽는다. 각 묶음에서 분자는 이탈한 사람의 수, 분모는 그 묶음의 고객 수로 정한다.\n\n```python\nrows = [(\"known\", 0), (\"known\", 0), (\"known\", 1), (\"unknown\", 1)]\nfor group in (\"all\", \"known\", \"unknown\"):\n    y = [target for income, target in rows if group == \"all\" or income == group]\n    print(group, f\"{sum(y)}/{len(y)}\", f\"{sum(y)/len(y):.0%}\")\n```\n\n**출력**\n\n```text\nall 2/4 50%\nknown 1/3 33%\nunknown 1/1 100%\n```\n\n합계는 같아도 분석에 포함한 집단이 바뀌면 비율도 바뀐다. 이 숫자들로 누락 이유나 원인을 추론할 수는 없다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**신용카드 고객 이탈** · 신용카드 이탈 프로젝트에서는 알려진 소득으로 Unknown을 보완할 수 있는지 XGBoost로 실험했다. 예측값을 운영 데이터에 일괄 대입한 사례가 아니다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "알려진 소득에서 검증한 분류기가 미상 집단에서도 잘 맞는지는 별도 문제다. 미상을 실제 저소득으로 취급하면 안 된다."
+      },
+      {
+        "title": "요약",
+        "markdown": "Unknown을 제거·대체하기 전후에 남는 고객 수와 집단별 이탈률을 대조한다. 추정 소득을 관측 소득처럼 보이게 하지 않는다.\n\n**선행 개념:** [pandas 집계: 결측, 그룹별 행 수와 분모](/notes/frame-group/)\n\n**관련 문서:** [분류 결과 해석: 혼동행렬, 재현율과 임계값](/notes/activity-confusion/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- 신용카드 고객 이탈에서 이 개념이 나온 배경\n- [신용카드 고객 이탈 프로젝트 자료](https://github.com/minhyeok328/2nd_project/blob/51206d6dd6bc1670902bb8f3dbb85b3718ee5a76/README.md)"
+      }
+    ],
+    "relatedIds": [
+      "frame-group",
+      "activity-confusion"
+    ]
+  },
+  {
+    "id": "perceptron",
+    "title": "신경망의 수치 계산: 선형 점수, 확률, 손실과 갱신",
+    "summary": "가중합은 점수를, 출력 변환은 결정을, 최적화는 다음 가중치를 만든다. 한 계산으로 섞어 쓰지 않으면 예측과 학습이 구분된다.",
+    "category": "딥러닝",
+    "topic": "모델 계산",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 37,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**순전파.** x와 w의 원소별 곱을 합산하고 편향을 더한다. 계단함수의 이산 결정과 softmax의 연속적 상대 비율은 목적이 다르다.\n\n**정규화.** 같은 상수를 모든 로짓에서 빼도 softmax 비율은 같다. 가장 큰 로짓을 빼서 큰 지수 계산을 피한다.\n\n**최적화.** 손실 기울기가 가리키는 방향의 반대로 이동한다. 학습률이 너무 크면 최소점을 지나칠 수 있어 한 번 감소했다는 것으로 수렴을 보장할 수 없다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article perceptron`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 가중합과 이산 결정",
+        "markdown": "입력마다 가중치를 곱해 합하고 편향을 더한다. 마지막에 0 이상인지 검사하는 계단 함수를 쓰면 숫자 하나를 결정 0 또는 1로 바꿀 수 있다.\n\n```python\ndef predict(a, b):\n    score = a + b - 1.5\n    return score, int(score >= 0)\nfor pair in ((0,0),(1,0),(0,1),(1,1)):\n    print(pair, predict(*pair))\n```\n\n**출력**\n\n```text\n(0, 0) (-1.5, 0)\n(1, 0) (-0.5, 0)\n(0, 1) (-0.5, 0)\n(1, 1) (0.5, 1)\n```\n\n가중치는 둘 다 1이다. 둘 다 켜져야 합 2에서 1.5를 뺀 값이 양수가 된다."
+      },
+      {
+        "title": "예제: 로짓을 안정적으로 확률로 변환",
+        "markdown": "점수에 지수를 적용하면 양수가 되고, 그 합으로 나누면 합이 1인 상대 비율이 된다. 지수 계산 전 모두에서 최댓값을 빼도 비율은 같고 큰 값에서 더 안정적이다.\n\n```python\nfrom math import exp\nscores = [2, 1, 0]\nweights = [exp(s-max(scores)) for s in scores]\np = [w/sum(weights) for w in weights]\nprint([round(v, 3) for v in p])\nprint(round(sum(p), 8))\n```\n\n**출력**\n\n```text\n[0.665, 0.245, 0.09]\n1.0\n```\n\n1등 점수가 가장 큰 비율을 얻지만 100%가 되지는 않는다. 점수의 순서와 상대 차이가 출력에 반영된다."
+      },
+      {
+        "title": "예제: 손실 기울기에 따른 한 번의 갱신",
+        "markdown": "손실을 (w−3)²라고 두면 미분값은 2(w−3)이다. 기울기와 반대 방향으로 학습률만큼 이동하고 손실이 바뀌는지 확인한다.\n\n```python\nw = 1.0\nloss = lambda w: (w-3)**2\nprint(\"처음\", w, loss(w))\ngradient = 2*(w-3)\nw -= 0.25*gradient\nprint(\"한 걸음\", w, loss(w))\n```\n\n**출력**\n\n```text\n처음 1.0 4.0\n한 걸음 2.0 1.0\n```\n\n처음 기울기는 -4다. 음수 기울기를 빼서 w가 오른쪽으로 1만큼 이동했고 최솟값인 3에 가까워졌다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "손으로 정한 가중치다. 이 코드가 데이터를 학습한 것은 아니다.\n\n합이 1이라는 성질만으로 현실에서 예측 확률이 잘 보정됐다고 볼 수 없다.\n\n스칼라 하나의 미분이다. 깊은 신경망의 자동미분이나 실제 모델 훈련을 실행하지 않았다."
+      },
+      {
+        "title": "요약",
+        "markdown": "선형 점수와 클래스 확률은 예측 과정, 손실을 줄이는 파라미터 이동은 학습 과정이다. 확률 합이 1이라는 사실만으로 잘 보정된 모델이라 할 수 없다.\n\n**선행 개념:** [NumPy 수치 요약: 축 축소와 히스토그램 경계](/notes/array-axes/) · [Python 함수: 호출 규약, 기본 인자와 반환값](/notes/functions-return/)\n\n**관련 문서:** [어텐션 입력과 계산: 토큰 ID, 마스크, Q·K·V](/notes/ids-mask/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [PyTorch Softmax](https://docs.pytorch.org/docs/stable/generated/torch.nn.Softmax.html)"
+      }
+    ],
+    "relatedIds": [
+      "array-axes",
+      "functions-return",
+      "ids-mask"
+    ],
+    "redirects": [
+      {
+        "id": "gradient-step",
+        "section": 4
+      },
+      {
+        "id": "softmax-prob",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "ids-mask",
+    "title": "어텐션 입력과 계산: 토큰 ID, 마스크, Q·K·V",
+    "summary": "배치의 길이를 맞추는 패딩과 모델이 어느 위치를 참조할지 정하는 어텐션은 연결되지만 별개다. 실제 입력과 채운 칸을 구분한 뒤 가중치를 계산한다.",
+    "category": "딥러닝",
+    "topic": "언어 표현",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 38,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**ID.** 어휘 번호는 범주 식별자이지 크기를 비교할 실수가 아니다. 같은 어휘표와 패딩 규약으로 변환해야 한다.\n\n**점수.** query가 key와 얼마나 맞는지 점수를 내고, 가중치로 value를 가중합한다. key와 value의 역할을 바꾸면 검색 기준과 반환 정보가 섞인다.\n\n**마스킹.** 패딩 위치가 정규화 분모에 포함되지 않도록 구현별 마스크 규약을 맞춘다. 모든 위치가 가려지는 행의 처리도 별도 정의한다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article ids-mask`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 가변 길이 입력의 패딩과 마스크",
+        "markdown": "어휘 사전으로 단어를 ID로 바꾸고 길이가 모자라는 자리에는 별도의 PAD를 둔다. 마스크는 해당 칸이 실제 입력인지 표시한다.\n\n```python\nvocab = {\"빵\": 2, \"좋아\": 3}\nfor sentence in (\"빵 좋아\", \"차\"):\n    ids = [vocab.get(w, 1) for w in sentence.split()]\n    ids += [0] * (2-len(ids))\n    mask = [int(i != 0) for i in ids]\n    print(ids, mask)\n```\n\n**출력**\n\n```text\n[2, 3] [1, 1]\n[1, 0] [1, 0]\n```\n\n차는 사전에 없어 UNK=1이다. 모르는 실제 단어이므로 마스크는 1이고, 뒤에 붙인 PAD=0만 마스크가 0이다."
+      },
+      {
+        "title": "예제: 질의, 키와 값의 가중합",
+        "markdown": "조회 벡터와 키의 일치 점수를 구해 가중치로 바꾸고 그 비율만큼 값을 더한다. 예제를 1차원으로 줄이면 키와 값의 역할을 따로 확인할 수 있다.\n\n```python\nfrom math import exp\nquery = 1\nkeys, values = [0, 1], [10, 30]\nscores = [query*k for k in keys]\nweights = [exp(s-max(scores)) for s in scores]\nweights = [w/sum(weights) for w in weights]\nprint([round(w, 3) for w in weights])\nprint(round(sum(w*v for w,v in zip(weights, values)), 2))\n```\n\n**출력**\n\n```text\n[0.269, 0.731]\n24.62\n```\n\n두 번째 값 30의 가중치가 높아서 단순 평균 20보다 큰 24.62가 나온다. 키는 어디를 볼지, 값은 무엇을 가져올지 정한다."
+      },
+      {
+        "title": "심화 예제: 무효 위치가 분모에 들어갈 때의 차이",
+        "markdown": "```python\nfrom math import exp\nscores, values, valid = [0, 0, 0], [2, 4, 99], [True, True, False]\ndef average(mask):\n    weights = [exp(s) if keep else 0 for s, keep in zip(scores, mask)]\n    if not sum(weights):\n        return None\n    return sum(w*v for w, v in zip(weights, values))/sum(weights)\nprint(average([True]*3), average(valid), average([False]*3))\n```\n\n**출력**\n\n```text\n35.0 3.0 None\n```\n\n패딩 위치를 포함하면 99가 평균에 들어가 결과가 35가 된다. 마스크로 제외하면 2와 4의 평균인 3이다. 전부 가려진 행은 이 예제에서 결과 없음으로 정의했다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "공백 분할은 교육용이다. 실제 서브워드 토크나이저의 분할·길이 자르기·마스크 규약과는 다르다.\n\n실제 Transformer의 투영 행렬, 마스킹, 다중 헤드는 생략한 스칼라 실습이다."
+      },
+      {
+        "title": "요약",
+        "markdown": "패딩 칸의 ID와 참조 허용 여부를 분리하고 Q·K로 구한 비중을 V에 적용한다. 입력 길이가 같다고 모든 칸이 유효한 것은 아니다.\n\n**선행 개념:** [NumPy 수치 요약: 축 축소와 히스토그램 경계](/notes/array-axes/) · [신경망의 수치 계산: 선형 점수, 확률, 손실과 갱신](/notes/perceptron/)\n\n**관련 문서:** [근거 기반 LLM 흐름: 검색 컨텍스트와 도구 호출 계약](/notes/rag-retrieval/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [PyTorch MultiheadAttention](https://docs.pytorch.org/docs/stable/generated/torch.nn.MultiheadAttention.html)"
+      }
+    ],
+    "relatedIds": [
+      "array-axes",
+      "perceptron",
+      "rag-retrieval"
+    ],
+    "redirects": [
+      {
+        "id": "attention",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "local-filter",
+    "title": "시각 표현: 합성곱, 패치 토큰, 이미지·텍스트 유사도",
+    "summary": "같은 이미지라도 국소 패턴을 추출하거나 패치의 수열로 바꾸거나 텍스트와 비교할 벡터로 표현할 수 있다. 각 표현이 보존하는 정보와 출력의 단위가 다르다.",
+    "category": "딥러닝",
+    "topic": "시각 표현",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 39,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**필터.** 동일한 가중치를 여러 위치에 적용해 위치마다 특징 반응을 만든다. 창 크기와 stride가 출력 공간의 크기를 결정한다.\n\n**패치.** 직사각형 입력을 겹치지 않는 조각으로 나누어 펼치면 순서 있는 패치 벡터가 된다. 위치 정보까지 어떻게 제공할지는 모델 설계에 달려 있다.\n\n**공동 공간.** 코사인 유사도는 방향을 비교한다. 영벡터에는 정의되지 않으며 비슷한 예제 벡터를 손으로 넣었다고 실제 인코더를 학습한 것이 아니다.\n\n**예제 환경:** Python 3.12~3.13 + NumPy. `study-lab`에서 `python verify.py --article local-filter`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 같은 필터로 인접 창 계산",
+        "markdown": "필터는 창 안의 픽셀과 같은 위치의 가중치를 곱해 합한다. 같은 가중치를 옆 창에도 사용하므로 위치가 달라도 같은 종류의 특징을 찾는다.\n\n```python\npixels = [2, 2, 7, 7]\nkernel = [-1, 1]\nout = [sum(a*b for a,b in zip(pixels[i:i+2],kernel))\n       for i in range(len(pixels)-1)]\nprint(out)\n```\n\n**출력**\n\n```text\n[0, 5, 0]\n```\n\n같은 밝기의 두 위치에서는 차가 0이고 2→7 경계에서 5가 나온다. 패딩 없이 폭 2의 창을 옮겨 출력은 세 칸이다."
+      },
+      {
+        "title": "예제: 영상의 패치 순서와 펼침",
+        "markdown": "서로 겹치지 않는 2×2 창을 행 우선으로 순회해 각 패치를 납작하게 만든다. 어느 위치의 패치였는지도 별도로 기록할 수 있다.\n\n```python\nimport numpy as np\nimage = np.arange(16).reshape(4, 4)\nfor r in (0, 2):\n    for c in (0, 2):\n        print((r,c), image[r:r+2,c:c+2].ravel().tolist())\n```\n\n**출력**\n\n```text\n(0, 0) [0, 1, 4, 5]\n(0, 2) [2, 3, 6, 7]\n(2, 0) [8, 9, 12, 13]\n(2, 2) [10, 11, 14, 15]\n```\n\n첫 패치는 첫 네 연속 숫자가 아니다. 같은 네모 안에 있는 두 행의 첫 두 열인 0,1,4,5다."
+      },
+      {
+        "title": "예제: 이미지·문장 벡터의 코사인 비교",
+        "markdown": "서로 다른 인코더가 두 입력을 같은 차원의 벡터로 만든다는 전제에서 방향의 유사도를 계산한다. 학습된 인코더 대신 손으로 만든 좌표로 비교 단계만 실습한다.\n\n```python\nfrom math import hypot\ndef cosine(a,b):\n    return sum(x*y for x,y in zip(a,b)) / (hypot(*a)*hypot(*b))\nimage = (1,0)\ntexts = {\"빵\":(4,0),\"바다\":(0,2),\"카페\":(1,1)}\nfor label,v in sorted(texts.items(),key=lambda kv:-cosine(image,kv[1])):\n    print(label, round(cosine(image,v), 3))\n```\n\n**출력**\n\n```text\n빵 1.0\n카페 0.707\n바다 0.0\n```\n\n빵 벡터는 길이가 4여도 이미지와 방향이 같아 1이다. 직각인 바다는 0이다."
+      },
+      {
+        "title": "심화 예제: 비어 있는 임베딩의 유사도",
+        "markdown": "```python\nfrom math import sqrt\ndef cosine(a, b):\n    if len(a) != len(b):\n        raise ValueError(\"차원 불일치\")\n    norm = sqrt(sum(x*x for x in a)*sum(y*y for y in b))\n    return None if norm == 0 else sum(x*y for x,y in zip(a,b))/norm\nprint(cosine([1, 0], [2, 0]), cosine([1, 0], [0, 1]), cosine([0, 0], [1, 0]))\n```\n\n**출력**\n\n```text\n1.0 0.0 None\n```\n\n양의 배수인 벡터는 방향이 같고 직교 벡터는 유사도 0이다. 영벡터는 직교와 달리 방향이 정의되지 않으므로 별도 상태로 남긴다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "2차원 CNN을 한 줄로 줄였다. 딥러닝 라이브러리에서 합성곱이라 부르는 연산의 관례처럼 커널을 뒤집지 않았다.\n\n실제 ViT에는 패치 투영·위치 표현·Transformer가 뒤따른다. 여기서는 입력 구성까지만 실행했다.\n\n예제 좌표는 모형이다. 실제 CLIP이 해당 단어를 골랐거나 이미지를 분류한 결과가 아니다."
+      },
+      {
+        "title": "요약",
+        "markdown": "CNN은 국소 반응, 패치는 토큰 입력, 공동 임베딩은 서로 다른 입력 간 비교를 위한 표현이다. 세 출력의 모양이 달라 모델의 검증 기준도 달라진다.\n\n**선행 개념:** [NumPy 수치 요약: 축 축소와 히스토그램 경계](/notes/array-axes/)\n\n**관련 문서:** [어텐션 입력과 계산: 토큰 ID, 마스크, Q·K·V](/notes/ids-mask/) · [근거 기반 LLM 흐름: 검색 컨텍스트와 도구 호출 계약](/notes/rag-retrieval/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [ViT 원 논문](https://arxiv.org/abs/2010.11929)"
+      }
+    ],
+    "relatedIds": [
+      "array-axes",
+      "ids-mask",
+      "rag-retrieval"
+    ],
+    "redirects": [
+      {
+        "id": "cross-modal",
+        "section": 4
+      },
+      {
+        "id": "vision-patch",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "tf-idf",
+    "title": "어휘 검색과 순위 융합: TF-IDF와 RRF",
+    "summary": "단어 단위 점수와 검색 결과의 순위는 다른 신호다. TF-IDF로 문서와 단어의 구별력을 계산하고, 점수 척도가 다를 때는 순위를 이용해 후보를 합칠 수 있다.",
+    "category": "검색·LLM",
+    "topic": "검색과 랭킹",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 40,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**TF와 DF.** 한 문서 안의 반복 횟수와 그 단어가 나타난 문서 수를 구분한다. IDF의 평활·로그 정의는 구현마다 다를 수 있다.\n\n**융합.** RRF에서는 검색기마다 1부터 순위를 매겨 같은 문서 ID의 기여를 더한다. 점수 단위 보정 없이 조합하는 대신 원래 점수 차이의 크기는 사라진다.\n\n**평가.** 어느 쪽에서도 찾지 못한 항목은 융합으로 복구할 수 없다. 문서 ID 정합성 및 후보 재현율을 랭킹 품질과 구분한다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article tf-idf`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 문서 빈도로 단어의 비중 조절",
+        "markdown": "TF는 문서 안의 빈도, IDF는 전체 문서 중 그 단어가 나오는 문서 수의 역비율을 로그로 줄인 값이다. 두 값을 곱하면 흔한 공용어의 비중이 낮아진다.\n\n```python\nfrom math import log\ndocs = [\"오늘 빵 빵\".split(), \"오늘 차\".split()]\nfor w in (\"오늘\", \"빵\"):\n    tf = docs[0].count(w)\n    df = sum(w in d for d in docs)\n    print(w, round(tf * log(len(docs)/df), 3))\n```\n\n**출력**\n\n```text\n오늘 0.0\n빵 1.386\n```\n\n오늘은 두 문서 모두에 있어 log(2/2)=0이다. 빵은 첫 문서에만 있고 두 번 나와 2×log(2)가 된다."
+      },
+      {
+        "title": "예제: 순위의 역수 기여 합산",
+        "markdown": "점수의 단위가 다를 때 RRF는 각 항목의 순위를 이용한다. 순위가 높을수록 1/(k+순위)가 크고 여러 검색기에서 등장한 문서는 기여를 더 받는다.\n\n```python\nfrom collections import defaultdict\nscores = defaultdict(float)\nfor ranking in ([\"A\",\"B\"], [\"C\",\"B\"]):\n    for rank, doc in enumerate(ranking, start=1):\n        scores[doc] += 1/(10+rank)\nfor doc in sorted(scores, key=lambda d:(-scores[d],d)):\n    print(doc, round(scores[doc], 3))\n```\n\n**출력**\n\n```text\nB 0.167\nA 0.091\nC 0.091\n```\n\nB는 두 결과에서 모두 2등이다. 두 차례의 작은 기여가 더해져 한 번만 등장한 A와 C보다 앞선다."
+      },
+      {
+        "title": "심화 예제: 서로 다른 순위 목록에서 같은 문서를 합산",
+        "markdown": "```python\nfrom collections import defaultdict\nranks = [[\"A\", \"B\"], [\"C\", \"B\"]]\nscores = defaultdict(float)\nfor result in ranks:\n    for position, doc in enumerate(result, 1):\n        scores[doc] += 1 / (60 + position)\nranked = sorted(scores, key=lambda k: (-scores[k], k))\nprint(ranked)\n```\n\n**출력**\n\n```text\n['B', 'A', 'C']\n```\n\nB는 두 검색기에서 2위였고 양쪽 기여가 합쳐진다. A와 C의 점수는 같아 문서 ID를 보조 기준으로 사용했다. 성능 개선을 주장하려면 실제 관련성 라벨이 별도로 필요하다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "실제 라이브러리는 평활화·정규화 선택에 따라 점수가 다르다. 단어의 유사 의미를 직접 학습하는 계산은 아니다.\n\n순위 결합은 정답 판정이 아니다. 평가 질의에서 개선이 확인되는지 별도로 본다."
+      },
+      {
+        "title": "요약",
+        "markdown": "단어의 희소성은 문서 점수에, 여러 검색기의 일치 순위는 융합 순서에 쓰인다. 같은 문서인지 비교할 안정적인 ID가 두 단계 모두에 필요하다.\n\n**선행 개념:** [Python 딕셔너리: 키 조회, 순회, 갱신과 빈도 집계](/notes/dict-get/)\n\n**관련 문서:** [근거 기반 LLM 흐름: 검색 컨텍스트와 도구 호출 계약](/notes/rag-retrieval/) · [후보 순위 설계: 필수 조건 검사와 선호 점수 분리](/notes/rank-after-filter/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [scikit-learn TF-IDF](https://scikit-learn.org/stable/modules/feature_extraction.html#tfidf-term-weighting)"
+      }
+    ],
+    "relatedIds": [
+      "dict-get",
+      "rag-retrieval",
+      "rank-after-filter"
+    ],
+    "redirects": [
+      {
+        "id": "fusion-ranks",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "rag-retrieval",
+    "title": "근거 기반 LLM 흐름: 검색 컨텍스트와 도구 호출 계약",
+    "summary": "검색 결과는 답의 근거이고 도구 요청은 애플리케이션이 검토할 제안이다. 모델 출력 자체가 자료의 진위를 증명하거나 실행 권한을 주지는 않는다.",
+    "category": "검색·LLM",
+    "topic": "생성과 도구",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 41,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**검색.** 문서의 ID와 본문을 함께 전달해 어떤 근거가 사용됐는지 대조할 수 있게 한다. 후보가 없으면 근거 없음으로 응답한다.\n\n**호출.** 이름, 인자 타입과 허용 범위를 확인한 뒤 허용한 읽기 함수에 전달한다. 모델이 고른 문자열을 실행 코드로 해석하지 않는다.\n\n**출력 경계.** 스키마를 만족해도 내용의 사실성은 별개다. 자료가 부족한 경우와 도구가 실패한 경우를 같은 빈 답으로 숨기지 않는다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article rag-retrieval`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 검색 근거가 없는 질의 분리",
+        "markdown": "검색에서 질문 단어와 겹치는 자료를 고르고, 다음 단계에는 찾은 문서 ID와 본문을 함께 보낸다. 근거가 없는 경우는 별도 응답으로 둔다.\n\n```python\ndocs = {\"m1\": \"영업시간 아홉시\", \"m2\": \"메뉴 식빵\"}\ndef find(q):\n    terms = set(q.split())\n    ranked = sorted(((len(terms & set(s.split())), k) for k,s in docs.items()),\n                    key=lambda x: (-x[0], x[1]))\n    score, key = ranked[0]\n    return f\"[{key}] {docs[key]}\" if score else \"관련 근거 없음\"\nprint(find(\"메뉴\"))\nprint(find(\"원산지\"))\n```\n\n**출력**\n\n```text\n[m2] 메뉴 식빵\n관련 근거 없음\n```\n\n메뉴는 m2에만 있어 해당 출처가 붙고 원산지는 어느 문서에도 없어 중단한다. 생성 모델은 호출하지 않는다."
+      },
+      {
+        "title": "예제: 도구 이름·필드 허용 여부 검사",
+        "markdown": "허용한 읽기 전용 도구 이름과 입력 필드를 코드가 직접 확인한 뒤 호출한다. 모델은 제안하고 애플리케이션이 실행 여부를 결정한다.\n\n```python\ninventory = {\"빵\": 4, \"차\": 0}\ndef dispatch(name, args):\n    if name != \"lookup\" or set(args) != {\"item\"} or not isinstance(args[\"item\"], str):\n        return \"요청 형식 오류\"\n    return inventory.get(args[\"item\"], \"모르는 품목\")\nprint(dispatch(\"lookup\", {\"item\":\"차\"}))\nprint(dispatch(\"lookup\", {\"item\":\"물\"}))\nprint(dispatch(\"other\", {}))\n```\n\n**출력**\n\n```text\n0\n모르는 품목\n요청 형식 오류\n```\n\n조회한 차의 재고는 실제 0이다. 없는 품목과 허용하지 않은 경로는 다른 응답으로 분리했다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "검색된 문서의 존재와 질문을 충분히 뒷받침하는지는 다른 문제다.\n\n로컬 사전 조회만 수행한다. 모델 API·인증이나 외부 변경 작업은 실행하지 않는다."
+      },
+      {
+        "title": "요약",
+        "markdown": "검색 결과가 비면 근거 없음을 표시하고, 도구 이름과 인자는 실행 전에 검사한다. 유창한 답변이나 형식에 맞는 JSON을 권한 또는 사실 검증과 혼동하지 않는다.\n\n**선행 개념:** [어휘 검색과 순위 융합: TF-IDF와 RRF](/notes/tf-idf/) · [Python 딕셔너리: 키 조회, 순회, 갱신과 빈도 집계](/notes/dict-get/)\n\n**관련 문서:** [추천 파이프라인 설계: 의도 분기와 구조화된 조건 계약](/notes/route/) · [추천 결과의 근거 검증: 후보 ID와 생성 텍스트 분리](/notes/candidate-grounding/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [RAG 원 논문](https://arxiv.org/abs/2005.11401)"
+      }
+    ],
+    "relatedIds": [
+      "tf-idf",
+      "dict-get",
+      "route",
+      "candidate-grounding"
+    ],
+    "redirects": [
+      {
+        "id": "tool-arguments",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "route",
+    "title": "추천 파이프라인 설계: 의도 분기와 구조화된 조건 계약",
+    "summary": "PICKLE은 이름 검색과 조건 추천을 서로 다른 경로로 처리한다. 경로가 결정돼도 추출된 필드의 타입과 범위가 맞아야 검색 계약이 완성된다.",
+    "category": "검색·LLM",
+    "topic": "생성과 도구",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "PICKLE",
+    "documentType": "Engineering",
+    "studyOrder": 42,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**단일 생성.** 자연어 응답만 만들면 문제 원인이 경로 판정인지 조건 추출인지 구분하기 어렵다. 잘 파싱되는 JSON도 업무 스키마를 어길 수 있다.\n\n**단계 분리.** 분기 결과는 다음 경로 이름으로 제한하고, 조건은 JSON 구문·객체 형태·필수 필드·값 범위 순으로 확인한다.\n\n**증거 범위.** 실제 팀 경로에는 모델 호출이 있다. 여기의 정해진 어휘와 작은 스키마는 계약 예제이지 운영 모델의 응답 품질 측정이 아니다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article route`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 명시적 이름 검색과 추천 분기",
+        "markdown": "라우터는 검색 결과가 아니라 “어떤 검색을 할지”를 반환한다. 뒤 노드는 이 작은 계약만 보고 이름 조회에 필요한 필드를 뽑을지, 분위기 조건을 뽑을지 정할 수 있다.\n\n```python\ndef route(question, names):\n    matched = [name for name in names if name in question]\n    return (\"fixed\", matched[0]) if len(matched) == 1 else (\"embedding\", None)\n\nfor q in (\"봄식당 전화번호\", \"조용히 갈 식당\"):\n    print(*route(q, [\"봄식당\", \"별분식\"]))\n```\n\n**출력**\n\n```text\nfixed 봄식당\nembedding None\n```\n\n사전에서 한 이름이 확인되면 대상 기반 경로로, 그렇지 않으면 조건 탐색으로 보낸다. 검색도 답변 생성도 아직 하지 않았다."
+      },
+      {
+        "title": "예제: 디코딩 성공 후 필드 검증",
+        "markdown": "JSON 디코딩 → 객체/필드 검사 → 개별 값 검사의 순서를 따른다. 에러가 난 단계에서 멈추고, 이전 단계가 성공했다는 이유로 잘못된 값을 검색기에 넘기지 않는다.\n\n```python\nimport json\ndef read_slots(text):\n    row = json.loads(text)\n    if not isinstance(row, dict) or set(row) != {\"people\"}:\n        raise ValueError(\"필드 오류\")\n    n = row[\"people\"]\n    if type(n) is not int or not 1 <= n <= 12:\n        raise ValueError(\"인원 오류\")\n    return n\n\nfor raw in ('{\"people\":2}', '{\"people\":\"둘\"}', '{\"people\":true}'):\n    try:\n        print(read_slots(raw))\n    except ValueError as err:\n        print(err)\n```\n\n**출력**\n\n```text\n2\n인원 오류\n인원 오류\n```\n\n첫 값만 정확한 정수다. Python에서 bool은 int의 하위 타입이어서 여기서는 type(n) is int로 참 값을 제외했다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**PICKLE** · PICKLE의 router와 LangGraph 조건부 분기는 fixed·embedding 경로를 가른다. 실제 구현은 모델을 호출하지만 이 실습은 분기 계약을 이름 사전으로 재현한다.\n\n**원본에서 확인한 구현.** 원 구현의 `decide_route`가 문자열을 반환하면 `pipeline.py`의 조건부 엣지가 조건 추출 노드를 고른다. 두 경로는 검색·생성 단계로 다시 연결된다.\n\n**PICKLE** · PICKLE에서 의도와 조건 추출 결과를 다음 검색 단계로 전달하는 문제를 단일 필드로 줄였다. 범위 1~12는 수업용 계약이다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "단순 부분 문자열은 동명·별칭·메뉴 검색을 해결하지 못한다. 애매한 질문은 확인 질문으로 돌릴 수도 있다.\n\n형식이 맞아도 사용자가 실제로 두 명이라고 말했는지는 보장되지 않는다. 형식 검증과 의미 평가는 따로 둔다."
+      },
+      {
+        "title": "요약",
+        "markdown": "의도 분기와 조건 파싱을 별도 결과로 기록하면 잘못된 검색 경로와 잘못된 필드를 서로 다른 위치에서 교정할 수 있다.\n\n**선행 개념:** [근거 기반 LLM 흐름: 검색 컨텍스트와 도구 호출 계약](/notes/rag-retrieval/) · [Python 딕셔너리: 키 조회, 순회, 갱신과 빈도 집계](/notes/dict-get/)\n\n**관련 문서:** [PICKLE 평가 진단: 분기 성공과 최종 응답 실패 분리](/notes/stage-metrics/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- PICKLE에서 이 개념이 나온 배경\n- [`decide_route`의 두 출력](https://github.com/minhyeok328/3rd_project/blob/c3428c5802cd629fd4aadc80a598ed0a76c47640/src/router.py)\n- [질문 조건 추출](https://github.com/minhyeok328/3rd_project/blob/c3428c5802cd629fd4aadc80a598ed0a76c47640/src/slot_extractor.py)"
+      }
+    ],
+    "relatedIds": [
+      "rag-retrieval",
+      "dict-get",
+      "stage-metrics"
+    ],
+    "redirects": [
+      {
+        "id": "structured-slots",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "candidate-grounding",
+    "title": "추천 결과의 근거 검증: 후보 ID와 생성 텍스트 분리",
+    "summary": "생성 모델이 제안한 이름을 곧바로 목록에 넣지 않는다. 검색된 후보 ID 안에 있는지 대조하고 표시 이름은 확인된 레코드에서 읽는다.",
+    "category": "검색·LLM",
+    "topic": "후보 품질",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "PICKLE",
+    "documentType": "Engineering",
+    "studyOrder": 43,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**이름 비교.** 오탈자, 공백 변형, 동명이점으로 판단이 흔들린다. ID가 내부 식별자이고 이름은 출력 속성일 때 역할을 바꾸지 않는다.\n\n**검증 단계.** 반환된 모든 항목이 후보 집합에 속하는지 확인한다. 하나라도 미확인인 경우 차단할지 그 항목만 제외할지는 제품에서 정해야 한다.\n\n**한계.** 후보 안에 있다는 것은 검색 결과에 존재한다는 뜻이다. 실제로 사용자 조건을 만족하는지, 최신 영업 정보인지는 다른 검증이다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article candidate-grounding`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 후보에 없는 추천 ID 처리",
+        "markdown": "표시 가능한 ID와 이름을 검색 결과 사전에 기록한다. 생성 단계에서 돌아온 ID 전부가 이 집합에 속하는지 확인한 뒤, 화면 이름은 생성 문장이 아니라 사전에서 꺼낸다.\n\n```python\ncandidates = {\"r1\": \"가람\", \"r2\": \"보리\"}\ndef render(ids):\n    unknown = [i for i in ids if i not in candidates]\n    if unknown:\n        return \"결과 재확인\"\n    return \", \".join(candidates[i] for i in ids) or \"후보 없음\"\n\nfor ids in ([\"r2\"], [\"r3\"], []):\n    print(render(ids))\n```\n\n**출력**\n\n```text\n보리\n결과 재확인\n후보 없음\n```\n\nr3은 사전에 없으므로 이름을 지어내지 않고 별도 경로로 간다. 빈 후보와 잘못된 ID는 화면에서도 다른 상태다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**PICKLE** · PICKLE이 SQLite 후보를 바탕으로 맛집을 제시할 때의 경계를 보여준다. 두 식당은 실제 매장이 아닌 가상의 레코드다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "후보 포함 검사는 검색 근거의 적합성이나 답변 설명의 사실성을 보장하지 않는다."
+      },
+      {
+        "title": "요약",
+        "markdown": "추천 항목이 후보 집합에 있는지 ID로 확인하고 표시명은 조회한 원본에서 읽는다. 적격성·최신성 검증은 여전히 별도다.\n\n**선행 개념:** [근거 기반 LLM 흐름: 검색 컨텍스트와 도구 호출 계약](/notes/rag-retrieval/)\n\n**관련 문서:** [PICKLE 평가 진단: 분기 성공과 최종 응답 실패 분리](/notes/stage-metrics/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- PICKLE에서 이 개념이 나온 배경\n- [후보를 찾는 retriever](https://github.com/minhyeok328/3rd_project/blob/c3428c5802cd629fd4aadc80a598ed0a76c47640/src/retriever.py)"
+      }
+    ],
+    "relatedIds": [
+      "rag-retrieval",
+      "stage-metrics"
+    ]
+  },
+  {
+    "id": "evidence-scope",
+    "title": "제품 설명서 검색: 모델·버전 제한과 근거 범위",
+    "summary": "표현이 비슷한 문단이 정확한 제품의 설명서는 아닐 수 있다. 답변 가능 범위를 먼저 모델과 버전으로 한정하고 그 안에서 관련성을 계산한다.",
+    "category": "검색·LLM",
+    "topic": "후보 품질",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "LG Home AI",
+    "documentType": "Engineering",
+    "studyOrder": 44,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**전역 유사도.** 텍스트가 비슷한 다른 제품 지침을 상위에 놓을 수 있다. 의미 유사도 점수는 호환성 또는 버전 일치를 증명하지 않는다.\n\n**범위 후 검색.** 신뢰할 수 있는 메타데이터가 있는 문서만 대상으로 삼는다. 메타데이터가 누락된 문서 처리 정책과 검색 불가 상태를 분리한다.\n\n**적용 한계.** LG Home AI의 매뉴얼 상담을 설명하기 위한 축소 예제다. 프로덕션 검색기와 동일한 필터를 적용했다거나 임베딩 성능을 재현했다는 주장이 아니다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article evidence-scope`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 제품·버전별 설명서 제한",
+        "markdown": "문서 조각에는 본문뿐 아니라 어떤 제품·어떤 버전의 설명서인지 적어 둔다. 앞의 두 메타데이터를 먼저 확인하고 남은 문서에만 키워드 검색을 적용한다.\n\n```python\nmanuals = [(\"A\", \"v1\", \"필터: 순서 1\"), (\"A\", \"v2\", \"필터: 순서 2\"),\n           (\"B\", \"v2\", \"세척: 안내 3\")]\ndef evidence(model, version, word):\n    return [body for m, v, body in manuals if (m, v) == (model, version) and word in body]\n\nprint(evidence(\"A\", \"v2\", \"필터\"))\nprint(evidence(\"A\", \"v2\", \"세척\"))\n```\n\n**출력**\n\n```text\n['필터: 순서 2']\n[]\n```\n\n첫 조회는 같은 모델의 옛 버전을 제외한다. 두 번째는 B에 세척이라는 단어가 있어도 반환하지 않는다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**LG Home AI** · LG Home AI는 제품 탐색과 매뉴얼 기반 AI 상담을 결합한 팀 프로젝트다. 예제는 검색 경계를 엄격히 했을 때의 효과를 보이는 교육용 구현이지 실제 검색기의 재현이 아니다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "빈 검색 결과는 기능이 없다는 뜻이 아니다. 매뉴얼 접근 실패, 단어 불일치와 실제 기능 미지원은 구분해야 한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "매뉴얼 검색은 관련성 점수 이전에 어떤 제품의 어떤 판본을 참조할 수 있는지 정하는 문제다.\n\n**선행 개념:** [근거 기반 LLM 흐름: 검색 컨텍스트와 도구 호출 계약](/notes/rag-retrieval/)\n\n**관련 문서:** [추천 결과의 근거 검증: 후보 ID와 생성 텍스트 분리](/notes/candidate-grounding/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- LG Home AI에서 이 개념이 나온 배경\n- [LG Home AI 프로젝트 자료](https://github.com/minhyeok328/4th_project/blob/0949880c0784b3ee9e8fe0a2173b11e383a5d0e1/README.md)"
+      }
+    ],
+    "relatedIds": [
+      "rag-retrieval",
+      "candidate-grounding"
+    ]
+  },
+  {
+    "id": "rank-after-filter",
+    "title": "후보 순위 설계: 필수 조건 검사와 선호 점수 분리",
+    "summary": "반드시 충족할 조건을 점수의 작은 가중치로 표현하면 높은 선호 점수가 위반을 덮을 수 있다. 적격성 판정과 순위 매기기는 별도 단계다.",
+    "category": "검색·LLM",
+    "topic": "후보 품질",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "빵찾깅 · Bread Map",
+    "documentType": "Engineering",
+    "studyOrder": 45,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**가중합만 사용.** 필수 조건의 위반과 덜 선호하는 정도가 같은 축에 놓인다. 나중에 왜 제외되었는지도 설명하기 어렵다.\n\n**필터 후 정렬.** 근거가 확인된 항목 중 적격한 후보만 정렬한다. 사용자에게 보여 주는 제외 이유와 동점 해소 기준을 따로 유지할 수 있다.\n\n**한계.** 검증된 정보가 없는 후보를 부적격으로 확정한 것은 아니다. 확인 불가, 실제 제외, 통과 상태를 정책상 구분한다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article rank-after-filter`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 필수 요건을 통과한 후보의 순서",
+        "markdown": "독립점 여부처럼 반드시 확인할 조건은 통과·탈락 단계에서 처리한다. 통과한 집합 안에서만 점수를 내림차순으로 정렬하고 같은 점수에는 ID 오름차순을 적용한다.\n\n```python\nrows = [(\"B\", True, 3), (\"A\", True, 3), (\"C\", False, 99),\n        (\"D\", None, 5)]\neligible = [(shop, score) for shop, independent, score in rows if independent is True]\nprint([shop for shop, _ in sorted(eligible, key=lambda x: (-x[1], x[0]))])\n```\n\n**출력**\n\n```text\n['A', 'B']\n```\n\nC의 높은 점수는 필수 조건을 뒤집지 못한다. D는 확인되지 않았으므로 포함되지 않고, 동점인 A·B는 ID 순서로 안정적으로 나온다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**빵찾깅 · Bread Map** · 빵찾깅은 근거를 검수한 후보와 설명 가능한 규칙을 우선한 로컬 MVP다. 이 예제은 규칙 순서만 다루며 실가게나 리뷰를 내려받지 않는다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "미확인은 체인이라는 판정이 아니다. 엄격 필터에서 제외된 이유를 별도로 남겨야 정보 부족과 명시적 제외를 구분할 수 있다."
+      },
+      {
+        "title": "요약",
+        "markdown": "필수 요건의 통과 여부와 선호도 점수를 구분해야 ‘추천은 낮지만 허용’과 ‘추천 자체가 불가’를 일관되게 설명할 수 있다.\n\n**선행 개념:** [어휘 검색과 순위 융합: TF-IDF와 RRF](/notes/tf-idf/)\n\n**관련 문서:** [지도·목록 조회 설계: 같은 후보 집합과 지도 대체 화면](/notes/shared-snapshot/) · [PICKLE 평가 진단: 분기 성공과 최종 응답 실패 분리](/notes/stage-metrics/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- 빵찾깅 · Bread Map에서 이 개념이 나온 배경"
+      }
+    ],
+    "relatedIds": [
+      "tf-idf",
+      "shared-snapshot",
+      "stage-metrics"
+    ]
+  },
+  {
+    "id": "stage-metrics",
+    "title": "PICKLE 평가 진단: 분기 성공과 최종 응답 실패 분리",
+    "summary": "PICKLE의 같은 50개 질문에서 경로 분기는 모두 통과했지만 최종 전체 통과는 41개였다. 실패 지점은 전체 정답률 하나로 역산할 수 없다.",
+    "category": "검색·LLM",
+    "topic": "평가와 진단",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "PICKLE",
+    "documentType": "Troubleshooting",
+    "studyOrder": 46,
+    "intro": "",
+    "sections": [
+      {
+        "title": "진단 조건과 원인 분리",
+        "markdown": "**증상과 환경.** 고정된 내부 질문 집합의 분기·조건 추출·기대 후보 포함 여부를 질의별로 비교한다. 외부 사용자 트래픽에서 관찰한 장애 건수가 아니다.\n\n**원인 분리.** 성공률의 곱은 독립성 가정 없이는 전체 통과율이 아니다. 같은 질의의 어느 단계에서 실패했는지 행 단위로 보아야 중복 실패를 분리한다.\n\n**검증과 미해결.** 기록된 최종 통과는 41/50이다. 9개 미통과가 남았으므로 해결 완료가 아니라 다음 진단의 우선순위를 좁힌 결과다."
+      },
+      {
+        "title": "실패 행을 다시 묶는 방법",
+        "markdown": "동일한 50개 질의에서 조건 추출은 43개, 기대 후보 포함은 48개가 통과했다. 7과 2라는 실패 수가 더해져 9가 된다는 이유만으로 실패가 겹치지 않았다고 일반화하지 않는다. 단계 결과를 질의 ID로 맞추고, ‘조건만 실패 / 후보만 실패 / 둘 다 실패’로 나눠 실제 겹침을 확인한다. 운영 준비를 판단하려면 고쳐 본 같은 질문의 향상과 새로 보류한 질문에서의 성능을 분리해 기록해야 한다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article stage-metrics`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 질의별 세 단계와 전체 통과",
+        "markdown": "질문 하나를 세 칸짜리 행으로 놓자. 열을 세로로 더하면 어느 단계가 흔들리는지 보이고, 행을 가로로 모두 검사하면 사용자가 끝까지 맞는 답을 받았는지 보인다.\n\n```python\ncases = [(True, True, True), (True, False, True),\n         (True, True, False), (True, True, True)]\nfor name, values in zip((\"경로\", \"조건\", \"후보\"), zip(*cases)):\n    print(name, sum(values), \"/\", len(values))\nprint(\"전체\", sum(all(row) for row in cases), \"/\", len(cases))\n```\n\n**출력**\n\n```text\n경로 4 / 4\n조건 3 / 4\n후보 3 / 4\n전체 2 / 4\n```\n\n서로 다른 두 질문이 서로 다른 단계에서 탈락했다. 각 단계 3/4라는 수치만 보면 실패가 겹쳤는지 알 수 없다."
+      },
+      {
+        "title": "심화 예제: 단계별 성공 수가 같은 두 진단표",
+        "markdown": "```python\ngroups = {\n    \"별개\": [(True, False), (False, True), (True, True)],\n    \"겹침\": [(False, False), (True, True), (True, True)],\n}\nfor name, rows in groups.items():\n    a, b = zip(*rows)\n    print(name, sum(a), sum(b), sum(all(row) for row in rows))\n```\n\n**출력**\n\n```text\n별개 2 2 1\n겹침 2 2 2\n```\n\n두 열의 성공 수는 모두 2다. 실패가 서로 다른 행에 있느냐 같은 행에 있느냐에 따라 전체 통과만 달라진다. 실제 평가 역시 질의별 단위가 필요하다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**PICKLE** · PICKLE의 실제 내부 평가에서는 동일 50개에서 최종 전체 통과 41/50, 의도 분기 50/50, 조건 추출 43/50, 기대 후보 포함 48/50이었다. 위 코드는 구조를 보여주는 4개 가상 질문이다.\n\n**원본에서 확인한 구현.** 프로젝트 기록의 반복 평가는 동일 50개에 대해 23 → 39 → 41건이 전체 검사를 통과한 것으로 정리한다. 여기에서 분모를 고정한 반복 개선과 새 사용자에게 일반화하는 성능 평가는 구분해야 한다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "같은 골든셋으로 반복 개선한 결과다. 서비스 사용자의 추천 정확도나 LangGraph 하나의 인과 효과로 일반화할 수 없다."
+      },
+      {
+        "title": "요약",
+        "markdown": "확인된 것은 같은 내부 질의 50개 중 41개가 전체 통과했다는 사실이다. 실패한 행을 따로 읽어 다음 개선을 정하고, 새 질문에 대한 성능은 별도로 검증한다.\n\n**선행 개념:** [추천 파이프라인 설계: 의도 분기와 구조화된 조건 계약](/notes/route/) · [분류 결과 해석: 혼동행렬, 재현율과 임계값](/notes/activity-confusion/)\n\n**관련 문서:** [추천 결과의 근거 검증: 후보 ID와 생성 텍스트 분리](/notes/candidate-grounding/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- PICKLE에서 이 개념이 나온 배경\n- [PICKLE 프로젝트 자료](https://github.com/minhyeok328/3rd_project/blob/c3428c5802cd629fd4aadc80a598ed0a76c47640/src/pipeline.py)"
+      }
+    ],
+    "relatedIds": [
+      "route",
+      "activity-confusion",
+      "candidate-grounding"
+    ]
+  },
+  {
+    "id": "shared-snapshot",
+    "title": "지도·목록 조회 설계: 같은 후보 집합과 지도 대체 화면",
+    "summary": "빵찾깅에서 목록은 지도 SDK의 성공 여부에 종속되지 않는다. 같은 검색에서 얻은 후보 ID를 두 화면이 공유하고 지도 실패 때도 목록은 남긴다.",
+    "category": "프론트엔드",
+    "topic": "표시 일관성",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "빵찾깅 · Bread Map",
+    "documentType": "Engineering",
+    "studyOrder": 47,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**병렬 재검색.** 목록과 지도가 각각 조회하면 시점이나 필터 차이로 한쪽에만 있는 매장이 생길 수 있다. 응답이 모두 성공해도 문제다.\n\n**표현 분리.** 같은 후보 집합에서 지도와 목록을 파생한다. 후보가 비어 있는 상태와 지도만 준비되지 않은 상태에 다른 안내를 둔다.\n\n**비용.** 장기 캐시로 재사용하려면 후보 ID뿐 아니라 데이터 버전·만료가 필요하다. 아래 메모리 예제는 외부 지도 서비스, 실매장 검수나 네트워크 복구를 시험하지 않는다.\n\n**예제 환경:** Node.js 18 이상. `study-lab`에서 `python verify.py --article shared-snapshot`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 검색 이후 레코드 추가와 기존 화면",
+        "markdown": "카탈로그를 필터링한 뒤 표시용 ID 배열로 한 번 복사한다. 화면 둘이 이 배열을 읽는 동안 새 데이터가 도착해도 기존 조회와 다음 조회의 경계는 섞이지 않는다.\n\n```javascript\nconst catalog = [{id: 1, menu: \"식빵\"}, {id: 2, menu: \"바게트\"}];\nconst snapshot = Object.freeze(catalog.filter(x => x.menu === \"식빵\")\n  .map(x => x.id));\ncatalog.push({id: 3, menu: \"식빵\"});\nconsole.log(\"목록\", snapshot.join(\",\"));\nconsole.log(\"지도\", snapshot.join(\",\"));\nconsole.log(\"새 검색\", catalog.filter(x => x.menu === \"식빵\").map(x => x.id).join(\",\"));\n```\n\n**출력**\n\n```text\n목록 1\n지도 1\n새 검색 1,3\n```\n\n검색 당시 ID만 복사하므로 원본에 새 가게를 추가해도 기존 화면의 두 표현은 함께 유지된다. 새로 조회할 때만 두 ID가 들어온다."
+      },
+      {
+        "title": "예제: 빈 검색과 지도 사용 불가 분기",
+        "markdown": "검색 결과와 지도 그리기를 독립된 입력으로 취급한다. 후보가 없으면 검색 안내, 후보가 있으면 먼저 목록을 만들고 지도 사용 가능 여부에 따라 표현 방식만 바꾼다.\n\n```javascript\nfunction view(mapReady, shops) {\n  if (!shops.length) return \"조건에 맞는 후보 없음\";\n  const names = shops.map(s => s.name).join(\", \");\n  return (mapReady ? \"지도와 목록: \" : \"목록으로 보기: \") + names;\n}\nconsole.log(view(false, [{name:\"가상 제과점\"}]));\nconsole.log(view(true, []));\n```\n\n**출력**\n\n```text\n목록으로 보기: 가상 제과점\n조건에 맞는 후보 없음\n```\n\n첫 입력은 지도 없이 유효한 후보가 남았다. 둘째 입력은 지도는 정상이지만 후보가 없다. 같은 빈 화면으로 처리하면 원인을 구분할 수 없다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**빵찾깅 · Bread Map** · 빵찾깅 로컬 MVP는 지도·목록·상세에서 같은 스냅샷을 참조한다. 예제는 위치 API 없이 버전 차이만 만든다.\n\n**빵찾깅 · Bread Map** · 빵찾깅 로컬 MVP는 지도 대체 UI와 비활성 AI 채팅 셸을 구분했다. 이 예시는 실제 Kakao 서비스의 연결 여부를 테스트하지 않는다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "실제 시스템은 ID뿐 아니라 표시할 속성의 버전과 유효기간도 관리한다. 이 예제가 실지도나 서울 매장 데이터를 검증하지는 않는다.\n\n미로딩·실패·검색 결과 없음은 다르다. 지도 오류를 숨기려다 위치를 임의로 추정해서는 안 된다."
+      },
+      {
+        "title": "요약",
+        "markdown": "같은 조회 결과를 지도와 목록이 공유하되, 지도 표시 실패를 목록 검색 실패로 번역하지 않는다.\n\n**선행 개념:** [JavaScript 배열 변환: 객체, 함수, 콜백, map과 filter](/notes/js-array/)\n\n**관련 문서:** [후보 순위 설계: 필수 조건 검사와 선호 점수 분리](/notes/rank-after-filter/) · [비교 상태 설계: 선택 ID와 최신 상세 데이터 분리](/notes/comparison-ids/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- 빵찾깅 · Bread Map에서 이 개념이 나온 배경"
+      }
+    ],
+    "relatedIds": [
+      "js-array",
+      "rank-after-filter",
+      "comparison-ids"
+    ],
+    "redirects": [
+      {
+        "id": "map-fallback",
+        "section": 3
+      }
+    ]
+  },
+  {
+    "id": "comparison-ids",
+    "title": "비교 상태 설계: 선택 ID와 최신 상세 데이터 분리",
+    "summary": "비교함은 사용자가 선택한 대상과 순서를 기억하는 곳이다. 과거 화면의 모든 필드를 복사해 두면 신뢰할 상세 값이 두 군데로 갈라진다.",
+    "category": "프론트엔드",
+    "topic": "표시 일관성",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "MIGAM · 미감",
+    "documentType": "Engineering",
+    "studyOrder": 48,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**스냅샷 저장.** 즉시 보이지만 수정·삭제된 전시가 계속 남을 수 있다. 과거 시점의 비교 자체가 요구사항일 때만 명시적인 버전 스냅샷을 선택한다.\n\n**ID 저장.** 선택 순서와 최신 상세 조회를 분리한다. 삭제된 ID는 누락 상태를 표현하고 공통 ID만 남겼을 때 기존 순서를 보존한다.\n\n**적용.** 저장 공간 절약이 유일한 목적이 아니다. 어떤 값이 사용자 선택이고 어떤 값이 서버 소유인지 경계를 정하는 설계다.\n\n**예제 환경:** Node.js 18 이상. `study-lab`에서 `python verify.py --article comparison-ids`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 선택한 순서대로 최신 상세 조회",
+        "markdown": "선택 순서를 저장한 ID 배열과 서버에서 받은 전시 상세 사전을 분리한다. 화면은 ID 배열을 따라 사전에서 자료를 다시 찾고, 값이 없을 때와 0일 때를 다르게 표시한다.\n\n```javascript\nconst selected = [\"e2\", \"e1\"];\nconst details = new Map([[\"e1\", {title:\"빛\", fee:null}], [\"e2\", {title:\"숲\", fee:0}]]);\nfor (const id of selected) {\n  const row = details.get(id);\n  console.log(row ? row.title + \": \" + (row.fee === null ? \"미확인\" : row.fee + \"원\")\n                  : \"조회 불가\");\n}\n```\n\n**출력**\n\n```text\n숲: 0원\n빛: 미확인\n```\n\n선택 순서가 유지되고, 0과 null을 명시적으로 구분했다. 단순히 fee || \"미확인\"으로 작성하면 무료 전시도 미확인이 된다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**MIGAM · 미감** · MIGAM은 최대 세 전시를 비교하고 검증된 관람 정보만 보여준다. 이 예제는 그중 선택 상태와 조회 데이터의 분리를 다룬다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "비교 항목과 단위·출처가 같아야 차이가 의미 있다. 무료와 가격 미확인, 영업하지 않음은 서로 다르다."
+      },
+      {
+        "title": "요약",
+        "markdown": "사용자가 고른 순서는 ID 배열에, 화면에 보여 줄 현재 값은 조회 결과에 둔다. 과거 시점 값이 필요할 때만 명시적인 스냅샷을 설계한다.\n\n**선행 개념:** [JavaScript 배열 변환: 객체, 함수, 콜백, map과 filter](/notes/js-array/)\n\n**관련 문서:** [지도·목록 조회 설계: 같은 후보 집합과 지도 대체 화면](/notes/shared-snapshot/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- MIGAM · 미감에서 이 개념이 나온 배경\n- [MIGAM · 미감 프로젝트 자료](https://github.com/minhyeok328/MIGAM/blob/e2309289516474d91eefda805b09177c566c721c/README.md)"
+      }
+    ],
+    "relatedIds": [
+      "js-array",
+      "shared-snapshot"
+    ]
+  },
+  {
+    "id": "scroll-progress",
+    "title": "스크롤 진행률의 경계값: 이동 거리 0과 범위 제한",
+    "summary": "문서 높이가 뷰포트 높이와 같으면 움직일 수 있는 거리가 0이다. 보통 페이지에 맞는 나눗셈을 그대로 적용하면 유효한 진행률이 나오지 않는다.",
+    "category": "프론트엔드",
+    "topic": "표시 일관성",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "MHDL · 개인 아카이브",
+    "documentType": "Troubleshooting",
+    "studyOrder": 49,
+    "intro": "",
+    "sections": [
+      {
+        "title": "진단 조건과 원인 분리",
+        "markdown": "**재현.** 문서 높이와 화면 높이를 같게 두고 숫자 함수만 호출한다. 스크롤 이벤트를 실제로 일으키지 않아도 분모 0의 조건이 만들어진다.\n\n**계산.** 이동 가능 거리부터 검사한 뒤 정의된 경우에만 나눈다. 범위를 벗어나는 위치는 표시 계약에 맞춰 0~1로 제한한다.\n\n**검증 범위.** 짧은 문서·첫 위치·끝 위치·범위 밖 위치를 구분한다. 함수 출력의 정상성은 모바일 스크롤 이벤트의 실제 매끄러움과는 별개다.\n\n아래에서 재현하는 것은 작은 입력에서의 실패 조건이다. 실제 프로젝트의 관련 구현은 별도로 표시하며, 운영 장애의 발생 이력이나 수정 배포를 전제하지 않는다.\n\n**예제 환경:** Node.js 18 이상. `study-lab`에서 `python verify.py --article scroll-progress`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 짧은 문서와 범위 밖 이동",
+        "markdown": "전체 문서 중 지금 보이는 영역은 이동할 수 있는 거리가 아니다. 이 길이를 분모에서 빼고, 시스템이 일시적으로 범위 밖 위치를 보고해도 반환값을 0~1로 고정한다.\n\n```javascript\nfunction progress(y, height, viewport) {\n  const distance = height - viewport;\n  return distance <= 0 ? 0 : Math.max(0, Math.min(1, y / distance));\n}\nfor (const args of [[0, 600, 800], [300, 1400, 800], [900, 1400, 800]]) {\n  console.log(progress(...args));\n}\n```\n\n**출력**\n\n```text\n0\n0.5\n1\n```\n\n전체 길이 1400px 중 이미 보이는 800px를 빼면 이동 범위는 600px다. 300은 절반, 900은 범위 밖이므로 최댓값 1이다."
+      },
+      {
+        "title": "심화 예제: 짧은 문서의 실패 대조군",
+        "markdown": "```javascript\nconst total = 640, viewport = 640, top = 0;\nconst raw = top / (total - viewport);\nconst safe = total <= viewport ? 0 : Math.max(0, Math.min(1, raw));\nconsole.log(Number.isNaN(raw), safe);\n```\n\n**출력**\n\n```text\ntrue 0\n```\n\n기본 나눗셈은 0/0이어서 NaN이다. ‘스크롤 불필요 시 시작점’이라는 예제 정책을 먼저 적용하면 0이다. 다른 제품은 스크롤 표시를 숨기는 정책을 쓸 수도 있다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**MHDL · 개인 아카이브** · MHDL 아카이브의 navigation 모듈에도 뷰포트보다 짧은 페이지와 범위 밖 스크롤을 처리하는 순수 함수가 있다. 계산을 DOM 밖으로 빼면 크기별 테스트가 쉽다.\n\n**원본에서 확인한 구현.** 사이트의 `getProgress(y, height, viewport)`는 짧은 문서를 먼저 처리한 뒤 `y / (height - viewport)`를 제한한다. 같은 모듈에는 활성 섹션 선택과 인덱스 순환처럼 DOM 없는 계산이 모여 있다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "이 테스트는 수학적 비율만 확인한다. 실제 스크롤 이벤트, 레이아웃 변화, 키보드 탐색과 모션 환경설정은 브라우저에서 따로 확인한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "분모가 0 이하인 입력의 정책을 명시한 뒤 나눗셈하고 표시 범위를 제한한다. 이렇게 분리한 계산은 화면 없이도 경계값을 확인할 수 있다.\n\n**선행 개념:** [JavaScript 값과 조건: 선언, 비교, 기본값](/notes/js-first-values/)\n\n**관련 문서:** [DOM 이벤트: 버튼 클릭, 등록 시점과 실행](/notes/dom-click/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- MHDL · 개인 아카이브에서 이 개념이 나온 배경\n- [MHDL · 개인 아카이브 프로젝트 자료](https://github.com/minhyeok328/minhyeok328.github.io/blob/cd5e4f0ff38337c771c1d18169e0e248a73f65c4/src/lib/navigation.ts)"
+      }
+    ],
+    "relatedIds": [
+      "js-first-values",
+      "dom-click"
+    ]
+  },
+  {
+    "id": "cache-boundary",
+    "title": "리포트 캐시 설계: 세션 경계, 키 구성, 만료",
+    "summary": "같은 리포트 ID라도 열람 세션이 다르면 같은 캐시 항목으로 볼 수 없다. 응답을 읽을 자격과 저장된 값의 사용 기간을 함께 고려한다.",
+    "category": "프론트엔드",
+    "topic": "상태와 요청",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "HumouR",
+    "documentType": "Engineering",
+    "studyOrder": 50,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**ID 단독.** 간단하지만 세션 전환 후 이전 맥락의 값이 재사용될 위험이 있다. 표시 분리 자체가 서버 인가를 대체하지는 않는다.\n\n**복합 키.** 세션 종류와 안전한 세션 구분자, 리소스 ID를 함께 사용한다. 비밀 토큰 자체를 표시 이름이나 로그에 넣지 않는다.\n\n**만료.** 캐시 삭제 뒤 이전 요청이 완료되어 다시 채우는 경우도 있다. 진행 중 요청의 수명과 캐시 정리를 별도 항목으로 관리한다.\n\n**예제 환경:** Node.js 18 이상. `study-lab`에서 `python verify.py --article cache-boundary`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 동일 리포트의 세션별 캐시 키",
+        "markdown": "세션 모드와 세션별 식별자, 리포트 ID를 하나의 복합 키로 만든다. 인가가 다른 요청끼리는 ID가 같아도 캐시에선 전혀 다른 질문으로 취급한다.\n\n```javascript\nconst cache = new Map();\nconst key = (mode, scope, report) => JSON.stringify([mode, scope, report]);\ncache.set(key(\"account\", \"s1\", 7), \"계정용\");\ncache.set(key(\"shared\", \"s2\", 7), \"제한 보기\");\nconsole.log(cache.get(key(\"shared\", \"s2\", 7)));\nconsole.log(cache.has(key(\"account\", \"s3\", 7)));\n```\n\n**출력**\n\n```text\n제한 보기\nfalse\n```\n\n7이라는 ID가 같아도 앞의 두 요소가 다르면 키가 다르다. 새 세션 s3은 예전 s1 값을 자동으로 읽지 않는다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**HumouR** · HumouR는 로그인과 제한 세션의 Query 캐시를 분리하고 만료 때 처리 중인 요청과 캐시를 정리했다. 실습은 메모리 Map으로 키의 차이만 보여준다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "캐시 분리는 서버의 권한 검사를 대신하지 않는다. 예제의 s1은 설명용 식별자이며 토큰·이메일·API 키를 로그나 캐시 키에 넣지 않는다."
+      },
+      {
+        "title": "요약",
+        "markdown": "캐시는 무엇을 요청했는지뿐 아니라 어떤 세션 자격으로 요청했는지 구별한다. 권한이 사라진 뒤 늦은 응답도 이전 캐시를 되살리지 않아야 한다.\n\n**선행 개념:** [JavaScript Promise와 async/await: 상태, 연결, 완료 순서](/notes/js-await/)\n\n**관련 문서:** [비동기 화면 진단: 역순 응답이 최신 선택을 덮는 경우](/notes/request-order/) · [비동기 작업 조회: 폴링 상태와 종료 조건](/notes/status-poll/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- HumouR에서 이 개념이 나온 배경\n- [세션별 조회 키](https://github.com/minhyeok328/Final_project/blob/f4c25713d680077409f91bb6865cb280e53252e8/frontend/src/api/queryOptions.ts)"
+      }
+    ],
+    "relatedIds": [
+      "js-await",
+      "request-order",
+      "status-poll"
+    ]
+  },
+  {
+    "id": "inflight",
+    "title": "중복 요청 진단: 연속 클릭과 진행 중 요청 잠금",
+    "summary": "사용자가 같은 찜 버튼을 연속 클릭하면 첫 요청이 끝나기 전에 같은 작업이 시작될 수 있다. 완료 후 버튼을 갱신하는 것만으로는 진행 중 중복을 막을 수 없다.",
+    "category": "프론트엔드",
+    "topic": "상태와 요청",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "LG Home AI",
+    "documentType": "Troubleshooting",
+    "studyOrder": 51,
+    "intro": "",
+    "sections": [
+      {
+        "title": "진단 조건과 원인 분리",
+        "markdown": "**재현 조건.** 같은 대상의 두 호출을 첫 응답 전 시작한다. 정상 완료 뒤의 새 클릭까지 금지하지 않는지가 별도 조건이다.\n\n**원인과 대안.** 시간 기반 디바운스는 임의의 시간 창만 막는다. 실제 작업 수명을 기준으로 중복을 걸러내고 성공·실패 모두에서 잠금을 해제한다.\n\n**검증 한계.** 클라이언트 잠금은 다른 탭이나 네트워크 재시도까지 하나로 만들지 않는다. 외부에 부작용이 있는 작업은 서버의 멱등 정책도 필요하다.\n\n아래에서 재현하는 것은 작은 입력에서의 실패 조건이다. 실제 프로젝트의 관련 구현은 별도로 표시하며, 운영 장애의 발생 이력이나 수정 배포를 전제하지 않는다.\n\n**예제 환경:** Node.js 18 이상. `study-lab`에서 `python verify.py --article inflight`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 첫 요청 진행 중의 중복 클릭",
+        "markdown": "Set은 같은 상품 ID가 지금 처리 중인지 빠르게 조회하는 장부다. 네트워크에 해당하는 await 전에 기록하고 finally에서 지운다. 다른 상품 ID는 독립적으로 진행한다.\n\n```javascript\nconst busy = new Set();\nlet writes = 0;\nasync function save(id) {\n  if (busy.has(id)) return \"이미 처리 중\";\n  busy.add(id);\n  try {\n    await Promise.resolve();\n    writes++;\n    return \"저장\";\n  } finally { busy.delete(id); }\n}\nconst messages = await Promise.all([save(\"A\"), save(\"A\")]);\nconsole.log(messages.join(\" / \"), writes);\n```\n\n**출력**\n\n```text\n저장 / 이미 처리 중 1\n```\n\n첫 호출이 await에서 잠시 멈추기 전에 busy에 A를 넣었다. 두 번째 호출은 값을 바꾸지 않고 즉시 끝난다."
+      },
+      {
+        "title": "심화 예제: 실패 뒤 잠금 해제와 재시도",
+        "markdown": "```javascript\nlet busy = false;\nasync function submit(job) {\n  if (busy) return \"중복\";\n  busy = true;\n  try { return await job(); }\n  finally { busy = false; }\n}\ntry { await submit(async () => { throw Error(\"실패\"); }); }\ncatch (e) { console.log(e.message, busy); }\nconsole.log(await submit(async () => \"재시도 성공\"));\n```\n\n**출력**\n\n```text\n실패 false\n재시도 성공\n```\n\n오류가 나도 finally에서 잠금이 해제된다. 잠금이 성공 분기에서만 풀리면 첫 실패 뒤의 모든 재시도를 차단한다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**LG Home AI** · LG Home AI의 wishlist 요청은 진행 중 상태를 관리한다. UI에는 disabled·aria-busy 등으로 사용자가 기다리는 이유도 보여줄 수 있다.\n\n**원본에서 확인한 구현.** 실제 `wishlist-toggle.js`의 `wishlistInFlight`는 요청 집합이고, `setWishlistButtonBusy`는 disabled와 aria-busy를 처리한다. 중복 차단과 기다림 안내는 별도 책임이다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "브라우저의 잠금만으로 서버 중복을 보장하지 않는다. 여러 탭·재전송까지 고려하면 목표 상태를 지정하는 API와 DB 정책도 필요하다."
+      },
+      {
+        "title": "요약",
+        "markdown": "같은 대상의 두 번째 요청은 진행 중에만 막고 실패 후에는 다시 허용한다. 브라우저 잠금을 서버의 중복 처리 보장이라고 설명하지 않는다.\n\n**선행 개념:** [DOM 이벤트: 버튼 클릭, 등록 시점과 실행](/notes/dom-click/) · [JavaScript Promise와 async/await: 상태, 연결, 완료 순서](/notes/js-await/)\n\n**관련 문서:** [비동기 화면 진단: 역순 응답이 최신 선택을 덮는 경우](/notes/request-order/) · [비동기 작업 조회: 폴링 상태와 종료 조건](/notes/status-poll/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- LG Home AI에서 이 개념이 나온 배경\n- [상품별 `wishlistInFlight` 집합](https://github.com/minhyeok328/4th_project/blob/0949880c0784b3ee9e8fe0a2173b11e383a5d0e1/static/js/wishlist-toggle.js)"
+      }
+    ],
+    "relatedIds": [
+      "dom-click",
+      "js-await",
+      "request-order",
+      "status-poll"
+    ]
+  },
+  {
+    "id": "request-order",
+    "title": "비동기 화면 진단: 역순 응답이 최신 선택을 덮는 경우",
+    "summary": "A 이후 B를 선택해도 응답은 B, A 순서로 돌아올 수 있다. 완료 시점에 가장 최근 선택의 응답인지 검사하지 않으면 오래된 결과가 남는다.",
+    "category": "프론트엔드",
+    "topic": "상태와 요청",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "HumouR",
+    "documentType": "Troubleshooting",
+    "studyOrder": 52,
+    "intro": "",
+    "sections": [
+      {
+        "title": "진단 조건과 원인 분리",
+        "markdown": "**최소 재현.** A와 B를 차례로 시작한 뒤 B의 응답을 먼저, A를 마지막으로 전달한다. 실제 네트워크 지연을 기다릴 필요가 없다.\n\n**대안 비교.** 요청 취소는 낭비를 줄이고 세대 번호는 이미 돌아온 결과의 쓰기를 막는다. 로딩 해제와 오류 표시에도 같은 세대 조건을 적용해야 한다.\n\n**검증 한계.** 아래는 합성 콜백의 순서를 바꾼 재현이다. HumouR의 요청 수명주기 구현은 근거로 연결하지만 실제 서비스에서 같은 장애가 발생했다고 추정하지 않는다.\n\n아래에서 재현하는 것은 작은 입력에서의 실패 조건이다. 실제 프로젝트의 관련 구현은 별도로 표시하며, 운영 장애의 발생 이력이나 수정 배포를 전제하지 않는다."
+      },
+      {
+        "title": "상태 쓰기를 검사하는 위치",
+        "markdown": "| 사건 | 현재 선택 | 완료한 요청의 세대 | 화면 쓰기 |\n|---|---|---|---|\n| A 선택 | A · 1 | 아직 없음 | 로딩 |\n| B 선택 | B · 2 | 아직 없음 | B 로딩 |\n| B 성공 | B · 2 | 2 | B 결과 표시 |\n| A 뒤늦게 성공 | B · 2 | 1 | 폐기 |\n\n같은 검사가 성공 결과에만 있고 오류·finally 분기에는 없다면 A의 늦은 실패가 B의 오류 배너를 띄우거나 B의 로딩을 꺼 버릴 수 있다. 해결 기준을 ‘데이터 값이 B’로만 두지 않고 배너·로딩 상태까지 넓힌다.\n\n**예제 환경:** Node.js 18 이상. `study-lab`에서 `python verify.py --article request-order`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 두 선택의 완료 순서 반전",
+        "markdown": "요청 A와 B의 완료 콜백이 각자 시작 번호를 기억하게 한다. 응답 도착 순서를 통제할 필요는 없다. 완료 콜백이 현재 요청과 자기 번호가 같을 때만 화면을 바꿀 수 있다.\n\n```javascript\nlet version = 0, screen = \"로딩\";\nfunction begin() {\n  const mine = ++version;\n  return (value) => { if (mine === version) screen = value; };\n}\nconst finishA = begin();\nconst finishB = begin();\nfinishB(\"B 리포트\");\nfinishA(\"A 리포트\");\nconsole.log(screen);\n```\n\n**출력**\n\n```text\nB 리포트\n```\n\n두 완료 함수를 호출하는 순서를 의도적으로 뒤집었다. A의 함수가 기억하는 번호 1은 현재 번호 2와 달라 화면에 쓸 수 없다."
+      },
+      {
+        "title": "심화 예제: 검사 유무에 따른 재현 비교",
+        "markdown": "```javascript\nfunction replay(guard) {\n  let selected = 0, view = \"-\";\n  const start = () => {\n    const id = ++selected;\n    return v => { if (!guard || id === selected) view = v; };\n  };\n  const a = start(), b = start();\n  b(\"B\"); a(\"A\");\n  return view;\n}\nconsole.log(\"검사 없음:\", replay(false));\nconsole.log(\"검사 있음:\", replay(true));\n```\n\n**출력**\n\n```text\n검사 없음: A\n검사 있음: B\n```\n\n시작 및 완료 순서가 같은 대조군에서 세대 검사 하나만 바꿨다. 검사 없는 구현은 A를, 검사가 있는 구현은 현재 선택 B를 남긴다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**HumouR** · HumouR의 리포트·채팅 흐름은 요청 취소와 request id를 함께 다룬다. 여기서는 네트워크 속도에 의존하지 않고 순서 검사를 직접 시험한다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "번호 검사는 화면 덮어쓰기를 막을 뿐 서버 작업을 되돌리지 않는다. 취소·언마운트·인증 만료는 별도 처리한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "완료 시점마다 쓰기 권한을 확인하면 A가 늦게 끝나도 B 화면이 유지된다. 데이터뿐 아니라 오류와 로딩 쓰기에도 같은 원칙을 적용한다.\n\n**선행 개념:** [JavaScript Promise와 async/await: 상태, 연결, 완료 순서](/notes/js-await/)\n\n**관련 문서:** [리포트 캐시 설계: 세션 경계, 키 구성, 만료](/notes/cache-boundary/) · [비동기 작업 조회: 폴링 상태와 종료 조건](/notes/status-poll/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- HumouR에서 이 개념이 나온 배경\n- [공유 리포트 요청 수명주기](https://github.com/minhyeok328/Final_project/blob/f4c25713d680077409f91bb6865cb280e53252e8/frontend/src/hooks/useSharedReportSession.ts)"
+      }
+    ],
+    "relatedIds": [
+      "js-await",
+      "cache-boundary",
+      "status-poll"
+    ]
+  },
+  {
+    "id": "schema-adapter",
+    "title": "API 응답 계약: 런타임 검증과 화면 어댑터",
+    "summary": "TypeScript 선언은 네트워크 응답을 런타임에 검사하지 않는다. JSON이 도착한 지점에서 형태를 검증한 뒤 화면이 기대하는 모델로 변환한다.",
+    "category": "프론트엔드",
+    "topic": "상태와 요청",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "HumouR",
+    "documentType": "Engineering",
+    "studyOrder": 53,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**타입 단언.** 컴파일을 통과시켜도 서버가 보낸 값은 변하지 않는다. 필드 누락을 기본값으로 조용히 바꾸면 계약 위반이 감춰진다.\n\n**어댑터.** 외부 이름, null 허용 범위, 화면에 필요한 파생값을 한 경계에서 변환한다. 형식 오류와 정상적인 빈 채팅·빈 목록을 다른 상태로 유지한다.\n\n**범위.** 올바른 타입이 값의 최신성·권한·업무 의미까지 보장하지 않는다. 권한과 비즈니스 검증은 별도 단계다.\n\n**예제 환경:** Node.js 18 이상. `study-lab`에서 `python verify.py --article schema-adapter`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 외부 응답을 화면 타입으로 변환",
+        "markdown": "외부 자료는 일단 미검증 값이다. id의 타입과 status의 허용 집합을 검사한 뒤 내부 카드 모델로 변환한다. UI는 이후 raw.status를 해석하지 않고 label만 읽는다.\n\n```javascript\nfunction toCard(raw) {\n  if (!raw || typeof raw.id !== \"number\" ||\n      ![\"pending\", \"done\"].includes(raw.status)) throw Error(\"응답 형식 오류\");\n  return {id: raw.id, label: raw.status === \"done\" ? \"완료\" : \"대기\"};\n}\nfor (const raw of [{id: 4, status: \"done\"}, {id: 4, status: 1}]) {\n  try { console.log(toCard(raw).label); }\n  catch (e) { console.log(e.message); }\n}\n```\n\n**출력**\n\n```text\n완료\n응답 형식 오류\n```\n\n어댑터는 유효한 상태만 한국어 라벨로 바꾼다. 기본값으로 완료를 넣지 않았기 때문에 계약 위반이 오류로 드러난다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**HumouR** · HumouR 프론트는 Axios 응답을 Zod 스키마와 도메인 어댑터를 거쳐 화면에 전달했다. 실습은 외부 라이브러리 없이 이 경계의 역할을 구현한다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "이 코드는 수업에 필요한 두 필드만 본다. 실제 스키마의 null·선택 필드나 앱의 오류 상태 처리를 대신하지 않는다."
+      },
+      {
+        "title": "요약",
+        "markdown": "외부 JSON을 먼저 검사하고 화면 모델로 바꾼다. 정상적으로 값이 없는 경우와 응답 계약이 깨진 경우를 구별한다.\n\n**선행 개념:** [Python 딕셔너리: 키 조회, 순회, 갱신과 빈도 집계](/notes/dict-get/) · [JavaScript 값과 조건: 선언, 비교, 기본값](/notes/js-first-values/)\n\n**관련 문서:** [외부 데이터 계약: JSON 단건·목록과 CSV 열 순서 정규화](/notes/api-shape/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- HumouR에서 이 개념이 나온 배경\n- [공통 HTTP 계층](https://github.com/minhyeok328/Final_project/blob/f4c25713d680077409f91bb6865cb280e53252e8/frontend/src/api/httpClient.ts)"
+      }
+    ],
+    "relatedIds": [
+      "dict-get",
+      "js-first-values",
+      "api-shape"
+    ]
+  },
+  {
+    "id": "url-state",
+    "title": "검색 상태 설계: URL 쿼리와 뒤로 가기",
+    "summary": "링크에서 검색 조건을 복원하려면 재현에 필요한 공개 필드를 쿼리로 정규화해야 한다. 버튼에 남은 일시 상태는 URL의 역할을 대신할 수 없다.",
+    "category": "프론트엔드",
+    "topic": "상태와 요청",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "LG Home AI",
+    "documentType": "Engineering",
+    "studyOrder": 54,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**로컬만 저장.** 같은 탭에서도 새로고침·뒤로 가기 후 어느 검색이었는지 복원하지 못할 수 있다. 링크를 공유해도 맥락이 전해지지 않는다.\n\n**URL 사용.** 허용 필드와 기본값을 결정하고 빈 조건은 생략한다. 중복 키와 다중 선택의 해석을 고정해 같은 검색이 같은 의미가 되게 한다.\n\n**공개 경계.** URL은 기록과 공유에 남는다. 세션 토큰, 연락처와 같은 민감한 값은 필터 상태로 넣지 않는다.\n\n**예제 환경:** Node.js 18 이상. `study-lab`에서 `python verify.py --article url-state`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 필터 상태의 URL 왕복",
+        "markdown": "현재 URL의 기존 조건을 보존하면서 변경된 키만 갱신한다. 새 URL을 열었을 때는 브라우저 메모리를 믿지 말고 URLSearchParams에서 값을 다시 읽어 화면과 조회 조건을 구성한다.\n\n```javascript\nconst url = new URL(\"https://example.invalid/products?category=washer&page=4\");\nurl.searchParams.set(\"max_price\", \"900000\");\nurl.searchParams.set(\"page\", \"1\");\nconst reopened = new URL(url.href);\nconsole.log(reopened.searchParams.get(\"category\"));\nconsole.log(reopened.searchParams.get(\"max_price\"), reopened.searchParams.get(\"page\"));\n```\n\n**출력**\n\n```text\nwasher\n900000 1\n```\n\n화면 메모리를 복사한 것이 아니라 주소를 새 URL로 읽었는데도 조건이 같았다. page=1은 새 결과에 4페이지가 없을 수 있기 때문이다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**LG Home AI** · LG Home AI는 Django의 GET 조건, ORM 검색과 페이지네이션으로 SSR 목록을 만들었다. 브라우저 쪽의 조건 복원만 떼어낸 실습이다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "URL은 공개·기록·공유될 수 있다. 민감 정보나 비밀 키를 필터 값으로 넣지 않는다. 숫자 범위는 서버에서도 검사한다."
+      },
+      {
+        "title": "요약",
+        "markdown": "다시 열어 복원해야 할 공개 필드만 URL에 담고, 값의 순서·복수 여부·기본값을 같은 규칙으로 읽고 쓴다.\n\n**선행 개념:** [HTML 문서와 폼: 의미 있는 요소, 속성, 제출할 값](/notes/html-elements/) · [JavaScript 배열 변환: 객체, 함수, 콜백, map과 filter](/notes/js-array/)\n\n**관련 문서:** [Django 요청에서 응답까지: URL 해석, 템플릿, 페이지 나누기](/notes/django-route/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- LG Home AI에서 이 개념이 나온 배경\n- [목록 조회와 페이지네이션](https://github.com/minhyeok328/4th_project/blob/0949880c0784b3ee9e8fe0a2173b11e383a5d0e1/products/views.py)"
+      }
+    ],
+    "relatedIds": [
+      "html-elements",
+      "js-array",
+      "django-route"
+    ]
+  },
+  {
+    "id": "status-poll",
+    "title": "비동기 작업 조회: 폴링 상태와 종료 조건",
+    "summary": "리포트 상태를 주기적으로 조회할 때는 간격보다 먼저 작업의 종료 상태를 정한다. 실패도 종점이므로 성공할 때까지 무조건 재요청해서는 안 된다.",
+    "category": "프론트엔드",
+    "topic": "상태와 요청",
+    "updated": "2026-12-23",
+    "tags": [],
+    "project": "HumouR",
+    "documentType": "Engineering",
+    "studyOrder": 55,
+    "intro": "",
+    "sections": [
+      {
+        "title": "요구사항과 설계 선택",
+        "markdown": "**일정만 고정.** 응답이 오기 전에 다음 호출을 시작하면 같은 작업에 여러 요청이 동시에 진행될 수 있다. 간격과 중복 방지는 별도 정책이다.\n\n**상태 기계.** 진행, 완료, 실패를 구분하고 완료·실패에서는 반복을 멈춘다. 화면 이탈이나 세션 만료는 서버 작업 상태와 별도인 클라이언트 정리 조건이다.\n\n**검증.** 상태 열을 미리 정해 각 단계의 계속·중지 결정을 검사한다. 실제 큐 처리량과 타이머 간격의 적정성은 이 결과로 추정하지 않는다.\n\n**예제 환경:** Node.js 18 이상. `study-lab`에서 `python verify.py --article status-poll`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 종료 상태에서 조회 중지",
+        "markdown": "관찰한 상태마다 계속할지 멈출지를 결정하는 작은 상태 기계로 생각한다. 성공뿐 아니라 실패도 작업의 종점이다. 폴링 간격 자체와 중단 판단은 별도로 시험할 수 있다.\n\n```javascript\nconst observations = [\"queued\", \"running\", \"done\", \"running\"];\nlet calls = 0;\nfor (const status of observations) {\n  calls++;\n  if ([\"done\", \"failed\"].includes(status)) {\n    console.log(\"종료\", status);\n    break;\n  }\n}\nconsole.log(\"조회 수\", calls);\n```\n\n**출력**\n\n```text\n종료 done\n조회 수 3\n```\n\n네 번째 상태가 목록에 있어도 done에서 멈춘다. 시간을 실제로 기다리는 대신 고정 응답을 공급해 중단 정책만 재현했다."
+      },
+      {
+        "title": "프로젝트에서 확인한 범위",
+        "markdown": "**HumouR** · HumouR의 비동기 분석 리포트는 프론트가 서버의 작업 상태를 조회하는 흐름이다. 실습은 Celery 큐나 실제 프론트의 타이머를 구동하지 않는다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "종료 상태가 오지 않을 때에는 최대 대기·재시도 지연·취소·재진입 정책도 필요하다. HTTP 200은 작업 완료라는 뜻이 아니다."
+      },
+      {
+        "title": "요약",
+        "markdown": "완료와 실패는 모두 폴링의 종료 조건이다. 반면 화면을 닫는 것은 클라이언트 관찰 종료이지 서버 작업 취소를 뜻하지 않는다.\n\n**선행 개념:** [JavaScript Promise와 async/await: 상태, 연결, 완료 순서](/notes/js-await/)\n\n**관련 문서:** [비동기 화면 진단: 역순 응답이 최신 선택을 덮는 경우](/notes/request-order/) · [중복 요청 진단: 연속 클릭과 진행 중 요청 잠금](/notes/inflight/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- HumouR에서 이 개념이 나온 배경\n- [분석 리포트 조회 훅](https://github.com/minhyeok328/Final_project/blob/f4c25713d680077409f91bb6865cb280e53252e8/frontend/src/hooks/useAnalysisReportPageData.ts)"
+      }
+    ],
+    "relatedIds": [
+      "js-await",
+      "request-order",
+      "inflight"
+    ]
+  },
+  {
+    "id": "django-route",
+    "title": "Django 요청에서 응답까지: URL 해석, 템플릿, 페이지 나누기",
+    "summary": "Django에서 URL 해석은 어떤 뷰에 어떤 인자를 줄지 정하고 뷰는 조회 결과를 템플릿에 전달한다. 페이지 나누기는 정렬된 데이터의 일부를 선택하는 단계다.",
+    "category": "서버·인프라",
+    "topic": "Django",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 56,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**경로.** path 변환기는 URL 조각을 변환해 뷰 인자로 전달한다. URL이 매칭되는지와 실제 데이터가 있는지는 별도 검사다.\n\n**표현.** 빈 목록은 정상 화면일 수 있다. 템플릿의 empty 절을 쓰면 비어 있다는 사실을 응답으로 표현할 수 있다.\n\n**페이지.** order_by 등 일관된 순서가 먼저다. get_page의 번호 보정과 page의 엄격한 예외 중 하나를 API 계약에 맞춰 고른다."
+      },
+      {
+        "title": "입력에서 화면까지의 책임",
+        "markdown": "| 경계 | 입력 | 결과 | 실패를 해석하는 위치 |\n|---|---|---|---|\n| URL resolver | 요청 경로 | 뷰와 변환된 인자 | 라우트 불일치와 DB 미존재를 구별 |\n| 뷰 | 인자와 요청 | 조회·가공한 컨텍스트 | 객체 없음, 권한 거부, 빈 목록을 구별 |\n| 페이지네이터 | 정렬된 자료와 번호 | 해당 페이지의 객체 | 엄격한 오류 또는 번호 보정을 선택 |\n| 템플릿 | 컨텍스트 | HTML 텍스트 | 내용 없음은 empty 분기로 명시 |\n\n이 문서의 예제들은 한 서버의 순차 실행이 아니라 경계별 독립 검사다. URL을 해석했다고 HTTP 서버를 띄운 것이 아니며 렌더링한 문자열을 브라우저가 어떻게 배치하는지도 별도 단계다.\n\n**예제 환경:** Python 3.12~3.13 + Django 6. `study-lab`에서 `python verify.py --article django-route`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: URL 변환기와 뷰 인자",
+        "markdown": "path의 int 변환기는 숫자 경로 구간을 정수로 바꿔 키워드 인자로 넘긴다. 서버를 띄우지 않고 resolve로 어느 뷰와 인자가 선택되는지 검사한다.\n\n```python\nfrom django.conf import settings\nsettings.configure(ROOT_URLCONF=__name__)\nfrom django.urls import path, resolve, Resolver404\ndef detail(request, pk):\n    return str(pk)\nurlpatterns = [path(\"books/<int:pk>/\", detail)]\nfor url in (\"/books/7/\", \"/books/abc/\"):\n    try:\n        m = resolve(url)\n        print(m.func.__name__, type(m.kwargs[\"pk\"]).__name__, m.kwargs[\"pk\"])\n    except Resolver404:\n        print(\"일치 없음\")\n```\n\n**출력**\n\n```text\ndetail int 7\n일치 없음\n```\n\n7은 변환 규칙에 맞아서 int가 됐다. abc는 애초에 이 뷰로 가지 않는다. 이 코드는 뷰의 HTTP 응답을 호출하지 않고 경로만 해석한다."
+      },
+      {
+        "title": "예제: 템플릿의 목록과 빈 상태",
+        "markdown": "템플릿에 값을 전달하고 반복 블록의 empty 분기로 빈 상태를 표현한다. 서버 코드가 문자열을 하나씩 덧붙이지 않아도 된다.\n\n```python\nfrom django.template import Engine, Context\nengine = Engine()\nt = engine.from_string(\"{% for x in names %}[{{ x }}]{% empty %}없음{% endfor %}\")\nfor names in ([\"빵\", \"<차>\"], []):\n    print(t.render(Context({\"names\": names}, use_l10n=False)))\n```\n\n**출력**\n\n```text\n[빵][&lt;차&gt;]\n없음\n```\n\n두 번째 이름의 꺾쇠는 HTML 문자 참조로 바뀌어 태그가 아니라 글자로 나타날 수 있다. 빈 배열에서는 반복 대신 없음이 출력된다."
+      },
+      {
+        "title": "예제: 범위 밖 페이지의 보정",
+        "markdown": "Paginator는 이미 순서가 정해진 목록을 일정 크기로 자른다. get_page는 너무 큰 번호를 마지막 페이지로 보정한다. 엄격한 오류 정책이 필요하면 page를 사용한다.\n\n```python\nfrom django.core.paginator import Paginator\np = Paginator([\"A\",\"B\",\"C\",\"D\",\"E\"], 2)\nprint(p.num_pages)\nfor raw in (\"2\",\"3\",\"99\"):\n    page = p.get_page(raw)\n    print(raw, page.number, \",\".join(page.object_list))\n```\n\n**출력**\n\n```text\n3\n2 2 C,D\n3 3 E\n99 3 E\n```\n\n5를 2로 나누면 마지막 한 건이 남아 세 페이지다. GET 99를 오류가 아니라 끝 페이지로 보정하는 동작은 선택한 API의 정책이다."
+      },
+      {
+        "title": "심화 예제: 범위 밖 페이지에서 보정과 예외 비교",
+        "markdown": "```python\nfrom django.conf import settings\nsettings.configure(USE_I18N=False)\nfrom django.core.paginator import EmptyPage, Paginator\np = Paginator([\"A\", \"B\", \"C\"], 2)\nprint(p.get_page(99).number, list(p.get_page(99)))\ntry:\n    p.page(99)\nexcept EmptyPage:\n    print(\"범위 밖\")\n```\n\n**출력**\n\n```text\n2 ['C']\n범위 밖\n```\n\n동일한 범위 밖 입력에 get_page는 마지막 페이지를, page는 예외를 준다. 조용한 보정이 맞는 화면과 명시적 오류가 필요한 API의 요구사항이 다른 예다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "경로에 맞았다는 사실은 실제 도서 7이 존재하거나 접근할 수 있다는 뜻이 아니다.\n\n템플릿 출력만 확인했다. 실제 브라우저 렌더링·접근성·서버 인증은 별도 검증이다.\n\nDB 쿼리에 정렬 기준이 없으면 페이지마다 같은 순서를 기대할 수 없다."
+      },
+      {
+        "title": "요약",
+        "markdown": "라우트 매칭, 컨텍스트 구성, 페이지 선택, HTML 렌더링을 각각 작은 입력으로 검사하면 어느 경계에서 잘못됐는지 분리할 수 있다.\n\n**선행 개념:** [HTML 문서와 폼: 의미 있는 요소, 속성, 제출할 값](/notes/html-elements/) · [Python 함수: 호출 규약, 기본 인자와 반환값](/notes/functions-return/)\n\n**관련 문서:** [검색 상태 설계: URL 쿼리와 뒤로 가기](/notes/url-state/) · [WSGI 응답 계약: environ, start_response, 바이트 본문](/notes/wsgi-contract/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [Django URL 디스패처](https://docs.djangoproject.com/en/6.0/topics/http/urls/)"
+      }
+    ],
+    "relatedIds": [
+      "html-elements",
+      "functions-return",
+      "url-state",
+      "wsgi-contract"
+    ],
+    "redirects": [
+      {
+        "id": "django-pages",
+        "section": 5
+      },
+      {
+        "id": "django-template",
+        "section": 4
+      }
+    ]
+  },
+  {
+    "id": "compose-ports",
+    "title": "Docker Compose 네트워크: 서비스 이름과 포트 게시",
+    "summary": "컨테이너 안의 리스닝 포트와 호스트에서 접속할 포트는 다른 주소 공간에 있다. 누가 어디서 접속하는지에 따라 사용할 이름과 번호가 달라진다.",
+    "category": "서버·인프라",
+    "topic": "실행 환경",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 57,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**외부 접근.** HOST:CONTAINER 표기는 호스트 포트를 컨테이너 포트에 연결한다. 같은 호스트 포트는 동시에 여러 서비스가 점유할 수 없다.\n\n**내부 접근.** 같은 Compose 네트워크의 컨테이너끼리는 서비스 이름과 내부 포트로 통신한다. 다른 서비스에서 localhost는 자기 컨테이너다.\n\n**검사.** YAML을 읽는 실습은 설정의 의미만 검증한다. 서비스가 실제로 수신 중인지와 포트가 열렸는지는 별도 실행으로 확인한다.\n\n**예제 환경:** Python 3.12~3.13 + PyYAML. `study-lab`에서 `python verify.py --article compose-ports`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 호스트와 서비스 내부 포트",
+        "markdown": "포트 단축 표기 HOST:CONTAINER는 외부 PC의 수신 포트를 컨테이너 포트에 대응시킨다. 같은 Compose 네트워크 안의 다른 서비스는 호스트 포트가 아닌 서비스 이름과 내부 포트를 쓴다.\n\n```python\nimport yaml\nspec = yaml.safe_load(\"\"\"\nservices:\n  web:\n    ports: [\"8080:8000\"]\n\"\"\")\nvalue = spec[\"services\"][\"web\"][\"ports\"][0]\nhost, inside = value.split(\":\")\nprint(\"내 PC\", f\"localhost:{host}\")\nprint(\"같은 네트워크\", f\"web:{inside}\")\n```\n\n**출력**\n\n```text\n내 PC localhost:8080\n같은 네트워크 web:8000\n```\n\n호스트 포트를 8080에서 다른 값으로 바꿔도 컨테이너 앱이 듣는 8000은 그대로다. 여기서는 구성 문자열만 읽고 Docker를 실행하지 않는다."
+      },
+      {
+        "title": "심화 예제: 접속 위치에 따라 달라지는 목적지",
+        "markdown": "```python\nservices = {\"web\": {\"listen\": 8000, \"published\": 8080},\n            \"db\": {\"listen\": 5432, \"published\": None}}\ndef address(name, caller):\n    s = services[name]\n    if caller == \"network\":\n        return f\"{name}:{s['listen']}\"\n    return None if s[\"published\"] is None else f\"localhost:{s['published']}\"\n\nprint(address(\"web\", \"host\"), address(\"web\", \"network\"))\nprint(address(\"db\", \"host\"), address(\"db\", \"network\"))\n```\n\n**출력**\n\n```text\nlocalhost:8080 web:8000\nNone db:5432\n```\n\ndb를 같은 네트워크의 서비스에서 쓰기 위해 반드시 호스트에 게시할 필요는 없다. 이 코드는 주소 규칙을 설명할 뿐 실제 연결이나 접근 제어를 시험하지 않는다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "IPv6·바인드 주소·프로토콜을 포함하는 모든 Compose 표기를 처리하는 파서가 아니다. 실제 포트 공개 여부도 이 실습으로 확인할 수 없다."
+      },
+      {
+        "title": "요약",
+        "markdown": "브라우저에서 들어올 때는 게시한 호스트 주소를, 같은 네트워크의 서비스에서는 서비스 이름과 내부 포트를 사용한다.\n\n**선행 개념:** 별도의 선행 문서 없음\n\n**관련 문서:** [WSGI 응답 계약: environ, start_response, 바이트 본문](/notes/wsgi-contract/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [Docker Compose 네트워킹](https://docs.docker.com/compose/how-tos/networking/)"
+      }
+    ],
+    "relatedIds": [
+      "wsgi-contract"
+    ]
+  },
+  {
+    "id": "wsgi-contract",
+    "title": "WSGI 응답 계약: environ, start_response, 바이트 본문",
+    "summary": "WSGI는 Python 웹 서버와 애플리케이션 사이의 호출 계약이다. 웹 프레임워크를 거치지 않아도 요청 정보, 응답 상태, 헤더, 본문을 구분해 볼 수 있다.",
+    "category": "서버·인프라",
+    "topic": "실행 환경",
+    "updated": "2026-12-23",
+    "tags": [],
+    "documentType": "Knowledge",
+    "studyOrder": 58,
+    "intro": "",
+    "sections": [
+      {
+        "title": "개념과 동작 원리",
+        "markdown": "**입력.** 서버가 environ과 start_response 호출 가능 객체를 전달한다. HTTP 요청의 전체를 문자열 하나로 넘기는 방식이 아니다.\n\n**응답.** 상태와 헤더를 알린 뒤 바이트 조각을 내는 이터러블을 반환한다. 문자열 응답은 명시적으로 지정한 문자 인코딩으로 바이트로 바꾼다.\n\n**범위.** 최소 호출이 성공해도 실제 서버의 연결 유지, 예외 처리, 동시 실행이나 성능은 측정되지 않는다.\n\n**예제 환경:** Python 3.10 이상 · 표준 라이브러리. `study-lab`에서 `python verify.py --article wsgi-contract`으로 이 문서의 예제를 실행한다. 설치·개별 실행 안내."
+      },
+      {
+        "title": "예제: 상태·헤더·바이트 응답",
+        "markdown": "WSGI 서버는 요청 정보를 담은 environ과 응답을 시작하는 함수를 앱에 넘긴다. 앱은 상태·헤더를 알리고 바이트로 된 본문 조각을 반환한다. 표준 라이브러리 테스트 환경으로 요청 일부를 대신한다.\n\n```python\nfrom wsgiref.util import setup_testing_defaults\ndef app(environ, start_response):\n    body = (\"path=\" + environ[\"PATH_INFO\"]).encode()\n    start_response(\"200 OK\", [(\"Content-Type\",\"text/plain\")])\n    return [body]\nenv = {}\nsetup_testing_defaults(env)\nenv[\"PATH_INFO\"] = \"/study\"\ndef start(status, headers):\n    print(status, dict(headers)[\"Content-Type\"])\nprint(b\"\".join(app(env, start)).decode())\n```\n\n**출력**\n\n```text\n200 OK text/plain\npath=/study\n```\n\n앱은 소켓에 직접 쓰지 않는다. 상태와 헤더는 콜백으로 전달하고 본문은 별도의 바이트 iterable로 반환했다."
+      },
+      {
+        "title": "심화 예제: 한글 응답의 바이트 길이",
+        "markdown": "```python\ntext = \"서울\"\nbody = text.encode(\"utf-8\")\nprint(len(text), len(body))\nprint((\"Content-Length\", str(len(body))))\nprint(b\"\".join([body]).decode(\"utf-8\"))\n```\n\n**출력**\n\n```text\n2 6\n('Content-Length', '6')\n서울\n```\n\nContent-Length는 글자 수가 아니라 전송할 바이트 수다. UTF-8에서 한글 두 글자는 여섯 바이트다. 헤더를 직접 만들 때와 웹 프레임워크가 자동 계산할 때를 구분한다."
+      },
+      {
+        "title": "주의사항과 검증 경계",
+        "markdown": "HTTP 서버를 띄운 것은 아니다. ASGI의 비동기 메시지나 실제 운영 배포의 부하를 시험한 것도 아니다."
+      },
+      {
+        "title": "요약",
+        "markdown": "상태·헤더 통지와 실제 바이트 본문 전달이 모두 있어야 최소 WSGI 응답 계약을 채운다. 이는 외부 네트워크 운영 검증과는 별개다.\n\n**선행 개념:** [Python 함수: 호출 규약, 기본 인자와 반환값](/notes/functions-return/)\n\n**관련 문서:** [Django 요청에서 응답까지: URL 해석, 템플릿, 페이지 나누기](/notes/django-route/) · [Docker Compose 네트워크: 서비스 이름과 포트 게시](/notes/compose-ports/)"
+      },
+      {
+        "title": "참고 자료",
+        "markdown": "- [PEP 3333: WSGI](https://peps.python.org/pep-3333/)"
+      }
+    ],
+    "relatedIds": [
+      "functions-return",
+      "django-route",
+      "compose-ports"
+    ]
+  }
+]
