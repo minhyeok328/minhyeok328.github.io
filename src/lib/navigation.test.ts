@@ -1,17 +1,45 @@
 import { describe, expect, it } from "vitest";
 import {
   getProgress,
+  getContentProgress,
   getActiveSection,
   getDragTargetIndex,
+  isArchiveSwitch,
+  shouldSkipOpening,
   wrapIndex,
 } from "./navigation";
 
 describe("document navigation", () => {
+  it("animates only same-origin navigation between Dev Log and Dev Notes", () => {
+    const origin = "https://example.com";
+    expect(isArchiveSwitch(`${origin}/`, `${origin}/notes/`)).toBe(true);
+    expect(isArchiveSwitch(`${origin}/notes/sample/`, `${origin}/`)).toBe(true);
+    expect(isArchiveSwitch(`${origin}/notes/`, `${origin}/notes/sample/`)).toBe(false);
+    expect(isArchiveSwitch(`${origin}/`, `${origin}/projects/sample/`)).toBe(false);
+    expect(isArchiveSwitch(`${origin}/`, "https://another.example/notes/")).toBe(false);
+    expect(isArchiveSwitch(`${origin}/`, null)).toBe(false);
+  });
+  it("skips the opening when returning from Notes or navigating through history", () => {
+    const origin = "https://example.com";
+    expect(shouldSkipOpening("navigate", `${origin}/notes/`, origin)).toBe(true);
+    expect(shouldSkipOpening("navigate", `${origin}/notes/sample/`, origin)).toBe(true);
+    expect(shouldSkipOpening("back_forward", "", origin)).toBe(true);
+    expect(shouldSkipOpening("reload", `${origin}/notes/`, origin)).toBe(false);
+    expect(shouldSkipOpening("navigate", "", origin)).toBe(false);
+    expect(shouldSkipOpening("navigate", "https://other.example/notes/", origin)).toBe(false);
+  });
   it("keeps the progress gauge finite on short pages and clamps elastic scrolling", () => {
     expect(getProgress(0, 600, 900)).toBe(0);
     expect(getProgress(-20, 2000, 1000)).toBe(0);
     expect(getProgress(500, 2000, 1000)).toBe(0.5);
     expect(getProgress(1100, 2000, 1000)).toBe(1);
+  });
+  it("measures a notes list or article from its top to the last visible content", () => {
+    expect(getContentProgress(200, 400, 1500, 600, 100)).toBe(0);
+    expect(getContentProgress(600, 400, 1500, 600, 100)).toBe(0.5);
+    expect(getContentProgress(900, 400, 1500, 600, 100)).toBe(1);
+    expect(getContentProgress(0, 400, 700, 600, 100)).toBe(0);
+    expect(getContentProgress(100, 400, 700, 600, 100)).toBe(1);
   });
   it("keeps projects active until the contact section reaches the header", () => {
     const sections = [

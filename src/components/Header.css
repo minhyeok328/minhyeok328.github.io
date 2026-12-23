@@ -49,15 +49,37 @@
   line-height: 1;
   letter-spacing: -1.5px;
   text-decoration: none;
-  transition: opacity 200ms ease;
+  transform-origin: left center;
+  transition: transform 200ms ease-out;
 }
 
-.mhdl-header__logo > span {
+.mhdl-brand {
+  display: inline-flex;
+  align-items: baseline;
+  color: #182b38;
+}
+.mhdl-brand__dot { color: #2477b9; }
+.mhdl-brand__slot {
+  display: inline-block;
   color: #2477b9;
 }
-
-.mhdl-header__logo:hover {
-  opacity: 0.7;
+.mhdl-brand__end { display: inline-grid; }
+.mhdl-brand__end > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: baseline;
+  justify-self: start;
+}
+/* Reserve the wider ending, keeping the dot adjacent to the visible letter. */
+.mhdl-brand__measure { visibility: hidden; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .mhdl-header__logo:hover { transform: scale(1.08); }
+}
+.mhdl-header__mobile-switch {
+  display: none;
+  white-space: nowrap;
+  color: var(--blue);
+  font: 500 11px var(--font-display);
 }
 
 .mhdl-header__progress {
@@ -86,7 +108,6 @@
   border-radius: inherit;
   background: #2477b9;
   transform-origin: left center;
-  transition: transform 100ms linear;
 }
 
 .mhdl-header__progress-label {
@@ -103,8 +124,9 @@
 
 .mhdl-header__nav {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 0 520px;
   align-items: center;
+  justify-content: flex-end;
   gap: clamp(17px, 2vw, 30px);
 }
 
@@ -405,6 +427,8 @@
   .mhdl-header__progress {
     display: none;
   }
+  .mhdl-header__identity { gap: 14px; }
+  .mhdl-header__mobile-switch { display: inline-flex; align-items: center; min-height: 44px; }
   .mhdl-menu__top {
     flex-basis: 55px;
     height: 55px;

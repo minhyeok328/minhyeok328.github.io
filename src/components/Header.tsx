@@ -1,7 +1,11 @@
 import { useEffect, useId, useRef, type MouseEvent } from "react";
+import { ProgressGauge } from "./ProgressGauge";
 import "./Header.css";
 
 type HeaderProps = {
+  mode?: "log" | "notes";
+  noteDetail?: boolean;
+  notesListHref?: string;
   active: string;
   progress: number;
   scrolled: boolean;
@@ -10,15 +14,19 @@ type HeaderProps = {
   onNavigate: (id: string) => void;
 };
 
-const navigation = [
+const logNavigation = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
   { id: "contact", label: "Contact" },
+  { id: "notes", label: "Notes ↗", href: "/notes/" },
 ];
 
 export function Header({
+  mode = "log",
+  noteDetail = false,
+  notesListHref = "/notes/",
   active,
   progress,
   scrolled,
@@ -26,7 +34,16 @@ export function Header({
   onMenuChange,
   onNavigate,
 }: HeaderProps) {
+  const isNotes = mode === "notes";
+  const navigation: { id: string; label: string; href?: string }[] = isNotes ? [
+    { id: "categories", label: "Categories", href: `${notesListHref}#categories` },
+    { id: "search", label: "Search", href: `${notesListHref}#search` },
+    { id: "log", label: "Log ↗", href: "/" },
+  ] : logNavigation;
+  const switchHref = isNotes ? "/" : "/notes/";
+  const brandLabel = isNotes ? "MHDN · 첫 페이지로 이동" : "MHDL · 맨 위로 이동";
   const pageUrl = `${window.location.pathname}${window.location.search}`;
+  const brandHref = isNotes ? "/notes/" : pageUrl;
   const dialogId = useId();
   const dialogTitleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -36,9 +53,6 @@ export function Header({
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const pendingNavigationRef = useRef<string | null>(null);
   const navigationFrameRef = useRef<number | null>(null);
-  const safeProgress = Number.isFinite(progress)
-    ? Math.min(1, Math.max(0, progress))
-    : 0;
 
   useEffect(() => {
     const desktopQuery = window.matchMedia("(min-width: 1081px)");
@@ -89,6 +103,30 @@ export function Header({
     onNavigate(id);
   };
 
+  const handleLink = (event: MouseEvent<HTMLAnchorElement>, id: string, href?: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const localNotesSection = isNotes && !noteDetail && (id === "search" || id === "categories");
+    if (href && !localNotesSection) {
+      onMenuChange(false);
+      return;
+    }
+    navigate(event, id);
+  };
+
+  const brand = (
+    <span className="mhdl-brand" aria-hidden="true">
+      MHD<span className="mhdl-brand__end">
+        <span>
+          <span className="mhdl-brand__slot">{isNotes ? "N" : "L"}</span>
+          <span className="mhdl-brand__dot">.</span>
+        </span>
+        <span className="mhdl-brand__measure">
+          <span>{isNotes ? "L" : "N"}</span><span>.</span>
+        </span>
+      </span>
+    </span>
+  );
+
   const handleDialogClose = () => {
     // An earlier close event must not dismiss a dialog that has already reopened.
     if (dialogRef.current?.open) return;
@@ -131,23 +169,15 @@ export function Header({
             <a
               ref={logoRef}
               className="mhdl-header__logo"
-              href={pageUrl}
-              aria-label="MHDL, 처음으로"
-              onClick={(event) => navigate(event, "home")}
+              href={brandHref}
+              aria-label={brandLabel}
+              title={brandLabel}
+              onClick={(event) => handleLink(event, "home", isNotes ? brandHref : undefined)}
             >
-              MHDL<span aria-hidden="true">.</span>
+              {brand}
             </a>
-            <div className="mhdl-header__progress" aria-hidden="true">
-              <span className="mhdl-header__progress-track">
-                <span
-                  className="mhdl-header__progress-fill"
-                  style={{ transform: `scaleX(${safeProgress})` }}
-                />
-              </span>
-              <span className="mhdl-header__progress-label">
-                {Math.round(safeProgress * 100)}%
-              </span>
-            </div>
+            <a className="mhdl-header__mobile-switch" href={switchHref}>{isNotes ? "Log" : "Notes"} ↗</a>
+            <ProgressGauge progress={progress} />
           </div>
 
           <nav
@@ -155,13 +185,13 @@ export function Header({
             className="mhdl-header__nav"
             aria-label="주요 메뉴"
           >
-            {navigation.map(({ id, label }) => (
+            {navigation.map(({ id, label, href }) => (
               <a
                 key={id}
-                href={pageUrl}
+                href={href ?? pageUrl}
                 className="mhdl-header__link"
                 aria-current={active === id ? "location" : undefined}
-                onClick={(event) => navigate(event, id)}
+                onClick={(event) => handleLink(event, id, href)}
               >
                 {label}
               </a>
@@ -204,11 +234,12 @@ export function Header({
         <div className="mhdl-menu__top">
           <a
             className="mhdl-header__logo"
-            href={pageUrl}
-            aria-label="MHDL, 처음으로"
-            onClick={(event) => navigate(event, "home")}
+            href={brandHref}
+            aria-label={brandLabel}
+            title={brandLabel}
+            onClick={(event) => handleLink(event, "home", isNotes ? brandHref : undefined)}
           >
-            MHDL<span aria-hidden="true">.</span>
+            {brand}
           </a>
           <button
             className="mhdl-header__menu-button mhdl-header__menu-button--close"
@@ -227,13 +258,13 @@ export function Header({
 
         <div className="mhdl-menu__body" data-lenis-prevent>
           <nav className="mhdl-menu__nav" aria-label="모바일 주요 메뉴">
-            {navigation.map(({ id, label }) => (
+            {navigation.map(({ id, label, href }) => (
               <a
                 key={id}
-                href={pageUrl}
+                href={href ?? pageUrl}
                 className="mhdl-menu__link"
                 aria-current={active === id ? "location" : undefined}
-                onClick={(event) => navigate(event, id)}
+                onClick={(event) => handleLink(event, id, href)}
               >
                 {label}
               </a>

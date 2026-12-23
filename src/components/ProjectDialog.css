@@ -92,7 +92,7 @@
   min-height: 44px;
   padding: 7px 13px;
   color: #182b38;
-  background: #eef5f9;
+  background: var(--surface-hover);
   border: 1px solid #dce8f0;
   border-radius: 100px;
   font-size: 13px !important;
@@ -215,7 +215,7 @@
   gap: 14px;
   font-size: 15px;
   line-height: 1.85;
-  color: #455c6c;
+  color: var(--text-prose);
   word-break: keep-all;
   overflow-wrap: anywhere;
   max-width: 1100px;
@@ -227,7 +227,7 @@
   padding-left: 21px;
   font-size: 15px;
   line-height: 1.8;
-  color: #455c6c;
+  color: var(--text-prose);
   list-style: disc;
   max-width: 1100px;
   word-break: keep-all;
@@ -246,7 +246,7 @@
   gap: 24px;
   margin-top: 24px;
   padding: 23px;
-  background: #f3f8fb;
+  background: var(--surface-soft);
   border-radius: 18px;
 }
 .project-dialog__technology-grid h4 {
@@ -265,8 +265,8 @@
 }
 .project-dialog__tags li {
   padding: 5px 10px;
-  border: 1px solid #d3e4ef;
-  border-radius: 7px;
+  border: 1px solid var(--line-accent);
+  border-radius: var(--radius-tag);
   background: #fff;
   color: #225c86;
   font-size: 12px;

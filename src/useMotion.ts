@@ -9,6 +9,7 @@ export function useMotion(
   root: RefObject<HTMLDivElement | null>,
   ready: boolean,
   enabled: boolean,
+  animateHero: boolean,
 ) {
   const lenis = useRef<Lenis | null>(null);
   const refresh = useCallback(() => ScrollTrigger.refresh(), []);
@@ -18,19 +19,21 @@ export function useMotion(
     mm.add(
       "(prefers-reduced-motion: no-preference)",
       () => {
-        gsap.from(".hero-title-line span", {
-          yPercent: 110,
-          duration: 0.85,
-          stagger: 0.12,
-          ease: "power3.out",
-        });
-        gsap.from(".hero .letter-enter", {
-          y: 30,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.13,
-          ease: "power2.out",
-        });
+        if (animateHero) {
+          gsap.from(".hero-title-line span", {
+            yPercent: 110,
+            duration: 0.85,
+            stagger: 0.12,
+            ease: "power3.out",
+          });
+          gsap.from(".hero .letter-enter", {
+            y: 30,
+            opacity: 0,
+            duration: 0.7,
+            stagger: 0.13,
+            ease: "power2.out",
+          });
+        }
         gsap.from(".portrait-wrap", {
           y: 130,
           opacity: 0,
@@ -181,6 +184,6 @@ export function useMotion(
       alive = false;
       mm.revert();
     };
-  }, [root, ready, enabled]);
+  }, [root, ready, enabled, animateHero]);
   return { lenis, refresh };
 }

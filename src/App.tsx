@@ -2,6 +2,7 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -10,29 +11,19 @@ import { portfolioData as data } from "./data/portfolio";
 import { projects, projectAtPath, projectPath } from "./data/projects";
 import type { Project } from "./types/portfolio";
 import { Header } from "./components/Header";
+import { BrandWord } from "./components/BrandWord";
 import { ProjectDialog } from "./components/ProjectDialog";
 import {
   getActiveSection,
   getProgress,
+  isNotesPath,
+  shouldSkipOpening,
 } from "./lib/navigation";
 import { useMotion } from "./useMotion";
 import { useProjectSlider } from "./useProjectSlider";
 
 const sectionIds = ["home", "about", "skills", "projects", "contact"];
 
-function Word({ className = "" }: { className?: string }) {
-  return (
-    <div className={`brand-word ${className}`} aria-hidden="true">
-      {"MHDL".split("").map((letter, i) => (
-        <span className={`letter letter-${i}`} key={letter}>
-          <span className="letter-enter">
-            <span className="glyph">{letter}</span>
-          </span>
-        </span>
-      ))}
-    </div>
-  );
-}
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return <span aria-hidden="true">{diagonal ? "↗" : "→"}</span>;
 }
@@ -58,18 +49,22 @@ function AboutStory() {
   );
 }
 
-export default function App() {
+export default function App({ skipIntro = false, restoreY }: { skipIntro?: boolean; restoreY?: number }) {
   const root = useRef<HTMLDivElement>(null);
   const pageUrl = `/${window.location.search}`;
   const [reduced, setReduced] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const motion = !reduced;
-  const [opening, setOpening] = useState(
-    () =>
-      !projectAtPath(window.location.pathname) &&
-      !window.location.hash &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  const [returningToLog] = useState(() => {
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    return skipIntro || shouldSkipOpening(navigation?.type, document.referrer, window.location.origin);
+  });
+  const [opening, setOpening] = useState(() =>
+    !projectAtPath(window.location.pathname) &&
+    !window.location.hash &&
+    !returningToLog &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [selected, setSelected] = useState<Project | null>(
@@ -88,11 +83,20 @@ export default function App() {
     root,
     !opening,
     motion,
+    !returningToLog,
   );
   const blocked = menuOpen || selected !== null || opening;
-  const nextSection =
-    sectionIds[(sectionIds.indexOf(scroll.active) + 1) % sectionIds.length];
-  const backToTop = nextSection === "home";
+
+  useLayoutEffect(() => {
+    document.title = "MHDL — Minhyeok’s Dev Log";
+    if (restoreY === undefined) return;
+    if (lenis.current) {
+      lenis.current.resize();
+      lenis.current.scrollTo(restoreY, { immediate: true, force: true });
+    } else {
+      window.scrollTo({ top: restoreY, behavior: "instant" });
+    }
+  }, [lenis, restoreY]);
 
   const positionProjectCard = useCallback((project: Project, focus = false) => {
     const card = document.getElementById(`project-${project.id}`);
@@ -125,6 +129,7 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
+      if (isNotesPath(window.location.pathname)) return;
       closingProject.current = false;
       const nextProject = projectAtPath(window.location.pathname);
       setSelected(nextProject);
@@ -193,7 +198,7 @@ export default function App() {
   }, [blocked, lenis]);
 
   const navigate = useCallback(
-    (id: string, immediate = false, focus = true) => {
+    (id: string, immediate = false) => {
       const element = document.getElementById(id);
       if (!element) return;
       const contentSelector = id === "projects"
@@ -229,7 +234,7 @@ export default function App() {
         "",
         pageUrl,
       );
-      if (focus) element.focus({ preventScroll: true });
+      element.focus({ preventScroll: true });
     },
     [lenis, motion, pageUrl],
   );
@@ -286,6 +291,7 @@ export default function App() {
   }, []);
   useEffect(() => {
     const visitHash = () => {
+      if (isNotesPath(window.location.pathname)) return;
       const id = window.location.hash.slice(1);
       if (!window.location.hash || projectAtPath(window.location.pathname)) return;
       history.replaceState(history.state, "", pageUrl);
@@ -340,7 +346,7 @@ export default function App() {
                 </span>
               </span>
             </h1>
-            <Word className="hero-word" />
+            <BrandWord word="MHDL" className="hero-word" />
             <span className="scroll-prompt">SCROLL TO EXPLORE</span>
           </section>
 
@@ -641,35 +647,12 @@ export default function App() {
               </div>
             </div>
           </div>
-          <Word className="footer-word" />
+          <BrandWord word="MHDL" className="footer-word" />
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} SEO MINHYEOK</span>
             <span>MINHYEOK’S DEV LOG</span>
           </div>
         </footer>
-        <button
-          type="button"
-          className={`scroll-cue${backToTop ? " scroll-cue--up" : ""}`}
-          aria-label={backToTop ? "맨 위로 이동" : "다음 섹션으로 이동"}
-          title={backToTop ? "Back to top" : "Next section"}
-          onClick={() => navigate(nextSection, false, false)}
-        >
-          <span className="scroll-cue__arrow" aria-hidden="true">
-            <svg
-              width="24"
-              height="28"
-              viewBox="0 0 24 28"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              focusable="false"
-            >
-              <path d="M12 4v20m-6-6 6 6 6-6" />
-            </svg>
-          </span>
-        </button>
       </div>
       {opening && (
         <div
