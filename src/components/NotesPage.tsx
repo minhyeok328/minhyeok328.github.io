@@ -569,7 +569,14 @@ export default function NotesPage({ entryAction = "initial", restoreY }: { entry
         savePosition();
         history.pushState({}, "", nextUrl.href);
       }
-      scrollTo(target);
+      const mobileToc = link.closest<HTMLDetailsElement>(".notes-toc--mobile");
+      if (mobileToc?.open) {
+        // Collapse before calculating the anchor position; otherwise the open menu
+        // adds height ahead of the destination and remains open after navigation.
+        mobileToc.open = false;
+        lenis.current?.resize();
+      }
+      scrollTo(target, Boolean(mobileToc));
       target.focus({ preventScroll: true });
       if (nextUrl.hash === "#categories" || nextUrl.hash === "#search") setActive(nextUrl.hash.slice(1));
       return;
@@ -651,6 +658,32 @@ export default function NotesPage({ entryAction = "initial", restoreY }: { entry
       return () => cancelAnimationFrame(frame);
     }
     commitRoute();
+    // Font metrics can change the height of tables and prose above an initially
+    // requested anchor. Correct it once when fonts settle, unless the reader
+    // has already interacted with the page or navigated somewhere else.
+    if (route.action === "initial" && route.url.hash) {
+      const originalUrl = route.url.href;
+      let cancelled = false;
+      let frame = 0;
+      const cancel = () => { cancelled = true; cancelAnimationFrame(frame); };
+      const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+      for (const name of events) window.addEventListener(name, cancel, { passive: true });
+      void document.fonts.ready.then(() => {
+        if (cancelled || location.href !== originalUrl) return;
+        frame = requestAnimationFrame(() => {
+          if (cancelled || location.href !== originalUrl) return;
+          const target = document.getElementById(route.url.hash.slice(1));
+          if (target) {
+            lenis.current?.resize();
+            scrollTo(target, true);
+          }
+        });
+      });
+      return () => {
+        cancel();
+        for (const name of events) window.removeEventListener(name, cancel);
+      };
+    }
   }, [route, isIndex, home, scrollTo, updateProgress]);
 
   useLayoutEffect(() => {
