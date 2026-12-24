@@ -148,13 +148,22 @@
 .notes-table-scroll th { background: var(--surface-soft); color: var(--ink); font-weight: 600; }
 .notes-table-scroll tr:last-child td { border-bottom: 0; }
 .notes-sync-error { padding: 12px 16px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); font-size: 13px; color: var(--text-prose); }
-.notes-code { position: relative; margin-top: 22px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 16px; }
-.notes-code__language { position: absolute; left: 20px; top: 15px; color: var(--text-prose); font: 500 11px var(--font-display); }
-.notes-code pre { overflow: auto; padding: 48px 20px 22px; margin: 0; font: 400 14px/1.75 Consolas, "Courier New", monospace; color: var(--text-tag); white-space: pre; word-break: normal; overflow-wrap: normal; }
+.notes-code { min-width: 0; margin-top: 22px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 16px; }
+.notes-code__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 10px 0 20px; }
+.notes-code__language { min-width: 0; color: var(--text-prose); font: 500 11px var(--font-display); overflow-wrap: anywhere; }
+.notes-code__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.notes-code pre { max-width: 100%; overflow-x: auto; padding: 14px 20px 20px; margin: 0; font: 400 14px/1.75 Consolas, "Courier New", monospace; color: var(--text-tag); white-space: pre; word-break: normal; overflow-wrap: normal; tab-size: 4; }
+.notes-code pre code { display: block; font: inherit; white-space: inherit; word-break: inherit; overflow-wrap: inherit; }
+.notes-code[data-wrap="true"] pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .notes-code--output { background: white; }
 .notes-code--output pre { color: var(--ink); }
-.notes-code button { position: absolute; right: 10px; top: 10px; border: 1px solid var(--line-accent); background: white; border-radius: 99px; color: var(--ink); font: 400 11px/1.5 var(--font-display); padding: 7px 12px; transition: color .25s, background .25s, border-color .25s; }
+.notes-code button { border: 1px solid var(--line-accent); background: white; border-radius: 99px; color: var(--ink); font: 400 11px/1.5 var(--font-display); padding: 7px 12px; transition: color .25s, background .25s, border-color .25s; }
+.notes-code button[aria-pressed="true"] { color: var(--text-tag); background: var(--surface-selected); }
 .notes-code button:hover, .notes-code button:focus-visible { background: var(--blue); color: white; border-color: var(--blue); }
+.notes-code pre:focus-visible, .notes-table-scroll:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.notes-markdown .notes-overflow-hint { margin: 0; padding: 7px 12px 9px; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.5; }
+.notes-code .notes-overflow-hint { border-top: 1px solid var(--line); }
+.notes-table { min-width: 0; }
 .notes-toc { padding: 12px 0 12px 10px; border-left: 1px solid var(--line); min-width: 0; }
 .notes-toc h2 { margin: 4px 10px 14px; }
 .notes-toc a { display: block; font-size: 13px; line-height: 1.7; padding: 9px 10px; border-radius: var(--radius-tag); color: var(--text-prose); word-break: keep-all; overflow-wrap: anywhere; transition: color .25s, background .25s; }

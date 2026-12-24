@@ -1,4 +1,4 @@
-import { Fragment, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { Fragment, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import hljs from "highlight.js/lib/core";
@@ -17,6 +17,7 @@ import { BrandWord } from "./BrandWord";
 import { documentTypes, noteAtPath, notePath, noteRedirect, useNotes, type Note } from "../data/notes";
 import { getNotesFilters, getNotesPage, groupNotesByCategory, notesInScope, technologyLabel, writeNotesFilters, type NoteCategory, type NotesFilters } from "../lib/noteCategories";
 import { getActiveSection, getContentProgress, isNotesPath } from "../lib/navigation";
+import { shouldWrapSample } from "../lib/codeLayout";
 import "./NotesPage.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -265,13 +266,63 @@ function DocumentTree({ current, noteCategories }: { current: Note; noteCategori
   </nav>;
 }
 
+function useHorizontalOverflow<T extends HTMLElement>(ref: RefObject<T | null>, dependency?: unknown) {
+  const [overflow, setOverflow] = useState(false);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const update = () => setOverflow(element.scrollWidth > element.clientWidth + 1);
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    if (element.firstElementChild) observer.observe(element.firstElementChild);
+    let mounted = true;
+    void document.fonts.ready.then(() => { if (mounted) update(); });
+    update();
+    return () => { mounted = false; observer.disconnect(); };
+  }, [ref, dependency]);
+  return overflow;
+}
+
+function scrollWideContent(event: KeyboardEvent<HTMLElement>) {
+  if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  const element = event.currentTarget;
+  if (element.scrollWidth <= element.clientWidth) return;
+  event.preventDefault();
+  element.scrollLeft += event.key === "ArrowRight" ? 40 : -40;
+}
+
 function CodeSample({ code, language, output = false }: { code: string; language?: string; output?: boolean }) {
   const [status, setStatus] = useState("Copy");
+  const [wrap, setWrap] = useState(() => shouldWrapSample(code, language));
+  const pre = useRef<HTMLPreElement>(null);
+  const hint = useId();
+  const overflow = useHorizontalOverflow(pre, wrap);
   const highlighted = useMemo(() => !output && language && hljs.getLanguage(language) ? hljs.highlight(code, { language }).value : undefined, [code, language, output]);
-  return <div className={`notes-code${output ? " notes-code--output" : ""}`}>{(language || output) && <span className="notes-code__language">{output ? "출력" : language}</span>}<button type="button" onClick={async () => {
-    try { await navigator.clipboard.writeText(code); setStatus("Copied!"); }
-    catch { setStatus("복사 실패"); }
-  }} aria-live="polite">{status}</button><pre>{highlighted !== undefined ? <code dangerouslySetInnerHTML={{ __html: highlighted }} /> : <code>{code}</code>}</pre></div>;
+  return <div className={`notes-code${output ? " notes-code--output" : ""}`} data-wrap={wrap}>
+    <div className="notes-code__toolbar">
+      <span className="notes-code__language">{output ? "출력" : language || "text"}</span>
+      <div className="notes-code__actions">
+        <button type="button" aria-pressed={wrap} aria-label="코드 줄바꿈" title={wrap ? "원본 줄 너비로 보기" : "너비에 맞춰 줄바꿈"} onClick={() => setWrap((previous) => !previous)}>Wrap</button>
+        <button type="button" onClick={async () => {
+          try { await navigator.clipboard.writeText(code); setStatus("Copied!"); }
+          catch { setStatus("복사 실패"); }
+        }} aria-live="polite">{status}</button>
+      </div>
+    </div>
+    <pre ref={pre} onKeyDown={scrollWideContent} tabIndex={overflow ? 0 : undefined} aria-label={overflow ? "가로 스크롤로 전체 코드를 읽을 수 있습니다" : undefined} aria-describedby={overflow ? hint : undefined}>{highlighted !== undefined ? <code dangerouslySetInnerHTML={{ __html: highlighted }} /> : <code>{code}</code>}</pre>
+    {overflow && <p className="notes-overflow-hint" id={hint}>← 가로로 스크롤하면 전체 내용을 볼 수 있습니다 →</p>}
+  </div>;
+}
+
+function NoteTable({ children }: { children: ReactNode }) {
+  const scroll = useRef<HTMLDivElement>(null);
+  const hint = useId();
+  const overflow = useHorizontalOverflow(scroll);
+  return <div className="notes-table">
+    <div className="notes-table-scroll" ref={scroll} onKeyDown={scrollWideContent} tabIndex={overflow ? 0 : undefined} role={overflow ? "region" : undefined} aria-label={overflow ? "가로로 스크롤 가능한 표" : undefined} aria-describedby={overflow ? hint : undefined}><table>{children}</table></div>
+    {overflow && <p className="notes-overflow-hint" id={hint}>← 가로로 스크롤하면 전체 표를 볼 수 있습니다 →</p>}
+  </div>;
 }
 
 function NoteMarkdown({ markdown, resultSection = false }: { markdown: string; resultSection?: boolean }) {
@@ -289,7 +340,7 @@ function NoteMarkdown({ markdown, resultSection = false }: { markdown: string; r
           }
           return <pre>{children}</pre>;
         },
-        table: ({ children }) => <div className="notes-table-scroll"><table>{children}</table></div>,
+        table: ({ children }) => <NoteTable>{children}</NoteTable>,
         img: ({ src, alt }) => src ? <img src={src} alt={alt ?? ""} loading="lazy" /> : <span>{alt}</span>,
       }}
     >{content}</Markdown>
@@ -369,7 +420,7 @@ function NoteDetail({ note, notes, noteCategories, backHref }: { note: Note; not
         <header className="notes-article__heading"><p className="eyebrow">{technologyLabel(note.category)}{note.kind !== "guide" && ` / ${note.topic}`}</p><h1>{note.title}{!/[.!?。？！]$/.test(note.title) && <span className="title-period">.</span>}</h1>{note.summary && <p className="notes-article__summary">{note.summary}</p>}{(note.updated || note.project || note.documentType) && <div className="notes-article__meta">{note.documentType && <span className="notes-type">{note.documentType}</span>}{note.project && <span>{note.project}</span>}{note.updated && <time dateTime={note.updated}>Updated {note.updated.replaceAll("-", ".")}</time>}</div>}{note.tags.length > 0 && <ul className="notes-tags">{note.tags.map((tag) => <li key={tag}>#{tag}</li>)}</ul>}</header>
         <details className="notes-toc--mobile"><summary>이 문서의 목차 <span aria-hidden="true">＋</span></summary><NoteToc note={note} active={activeSection} /></details>
         {note.intro && <div className="notes-article__section"><NoteMarkdown markdown={note.intro} /></div>}
-        {note.sections.map((section, i) => <section className="notes-article__section" key={`section-${i + 1}`} id={`section-${i + 1}`} tabIndex={-1}><h2>{section.title}</h2><NoteMarkdown markdown={section.markdown} resultSection={/예제|결과/.test(section.title)} /></section>)}
+        {note.sections.map((section, i) => <section className="notes-article__section" key={`section-${i + 1}`} id={`section-${i + 1}`} tabIndex={-1}><h2>{section.title}</h2><NoteMarkdown markdown={section.markdown} resultSection={/예제|결과|독립 실행/.test(section.title)} /></section>)}
         </div>
         {note.kind !== "guide" && related.length > 0 && <section className="notes-related">
           <h2>Related notes</h2>
