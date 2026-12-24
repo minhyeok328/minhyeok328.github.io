@@ -1,6 +1,11 @@
 import type { DocumentType, Note } from "../data/notes";
 
 const technologyLabels = new Map([
+  ["웹 개발", "Web Development"],
+  ["데이터베이스", "Database"],
+  ["백엔드", "Backend"],
+  ["컴퓨터 과학", "Computer Science"],
+  ["데이터 엔지니어링", "Data Engineering"],
   ["HTML·CSS", "HTML & CSS"],
   ["데이터 수집", "Data Collection"],
   ["데이터 분석", "Data Analysis"],

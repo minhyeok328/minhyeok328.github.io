@@ -104,4 +104,31 @@ describe("hierarchical note categories", () => {
     const filters = getNotesFilters("?q=Data+Collection", groups);
     expect(notesInScope(records, filters).map((item) => item.id)).toEqual(["data"]);
   });
+
+  it.each([
+    ["웹 개발", "Web Development"],
+    ["데이터베이스", "Database"],
+    ["백엔드", "Backend"],
+    ["컴퓨터 과학", "Computer Science"],
+    ["DevOps", "DevOps"],
+    ["데이터 엔지니어링", "Data Engineering"],
+    ["Python", "Python"],
+    ["머신러닝", "Machine Learning"],
+    ["딥러닝", "Deep Learning"],
+    ["검색·LLM", "Search & LLM"],
+  ])("displays %s as %s without changing the underlying category, topic, or note title", (original, english) => {
+    const records = [note("example", original, "핵심 개념", "한국어 문서 제목")];
+    const groups = groupNotesByCategory(records);
+    expect(groups[0]).toMatchObject({ name: original, count: 1 });
+    expect(technologyLabel(groups[0].name)).toBe(english);
+    for (const category of [original, english]) {
+      const params = new URLSearchParams({ category, topic: "핵심 개념" });
+      const filters = getNotesFilters(params.toString(), groups);
+      expect(filters).toMatchObject({ category: original, topic: "핵심 개념" });
+      expect(notesInScope(records, filters)).toEqual(records);
+    }
+    const search = new URLSearchParams({ q: english });
+    expect(notesInScope(records, getNotesFilters(search.toString(), groups))).toEqual(records);
+    expect(records[0].title).toBe("한국어 문서 제목");
+  });
 });
